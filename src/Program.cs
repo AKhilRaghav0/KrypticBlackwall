@@ -40,7 +40,7 @@ static object Info(string dir)
     var (deck, slots) = e.EquippedDeck();
     string[] stats = { "Health","Memory","Armor","MemoryRegenRateMult","DamageReduction","CanIgnoreStamina","QuickhacksCooldownReduction","CritChance","MaxSpeed","CarryCapacity","HasChargeJump","HasSuperheroFall","HasAutoReloader","HealthGeneralRegenRateMult","Humanity" };
     return new {
-        money = e.Money, deck, character = e.Character(), cyberware = e.Cyberware(), backpack = e.Backpack(), relationships = e.Relationships(), slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
+        money = e.Money, deck, character = e.Character(), cyberware = e.Cyberware(), backpack = e.Backpack(), stash = e.StashItems(), clock = e.TimeOfDay(), relationships = e.Relationships(), slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
         programs = Engine.Programs.Select(p => new { id = p.id.ToString(), p.name }).ToList(),
         stats = stats.ToDictionary(s => s, e.GetBoost) };
 }
@@ -60,6 +60,9 @@ static object Apply(string dir, string outDir, string changesFile)
     if (Keys("remove").Length > 0) log.Add(e.Remove(Keys("remove")));
     if (Keys("stash").Length > 0) log.Add(e.Stash(Keys("stash")));
     foreach (var (fact, v) in c["relationships"]?.AsObject() ?? new JsonObject()) log.Add(e.SetRelationship(fact, (bool)v));
+    if (Keys("unstash").Length > 0) log.Add(e.TakeFromStash(Keys("unstash")));
+    if (c["hour"] != null) log.Add(e.SetHour((int)c["hour"]));
+    if (c["look"] != null) log.Add(e.CopyLook((string)c["look"]));
     if (On("perks")) log.Add($"perks maxed: {e.MaxPerks()}");
     if (On("skills")) log.Add(e.SetSkills(60));
     if (On("iconics")) log.Add(e.AddIconicWeapons());

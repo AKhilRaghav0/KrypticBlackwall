@@ -14,6 +14,8 @@ struct Info: Decodable {
     let cyberware: [BodyArea]
     let backpack: [Owned]
     let relationships: [String]
+    let stash: [Owned]
+    let clock: Int
     let deck: String?
     let slots: [String]
     let programs: [Program]

@@ -102,6 +102,14 @@ Change the quickhacks assigned to your equipped cyberdeck’s slots, choosing fr
 
 *Quickhack assignments for the equipped cyberdeck.*
 
+### World
+
+Move the game clock forward to a chosen hour, copy V's look from another save of the same body type, or take items back out of the stash. Copying V's look is experimental.
+
+![World tab](docs/world.jpg)
+
+*Game clock, experimental look copying and stash retrieval.*
+
 ### Save management
 
 Duplicate or rename a save, show it in Finder, back up all saves, or move a save to the Trash.
@@ -120,7 +128,7 @@ Kryptic Blackwall focuses on a native Mac app, delivered as a drag-to-Applicatio
 
 It finds the Mac saves folder automatically and always writes edits to a new save. It offers one-click presets and boosts, and puts quickhacks, including Blackwall Gateway, straight into your cyberdeck's slots.
 
-It does not yet support appearance editing or editing the stats of individual items. It offers only a few relationship flags, not general quest fact editing. If you want deeper editing, the other tools are good choices where they run; check their READMEs for the features you need.
+It does not yet have an appearance editor, only copying V's look from another save. It does not yet support editing the stats of individual items. It offers only a few relationship flags, not general quest fact editing. If you want deeper editing, the other tools are good choices where they run; check their READMEs for the features you need.
 
 ## Safety and backups
 
@@ -138,6 +146,7 @@ Testing has been limited to one Apple Silicon Mac, the Steam version of Cyberpun
 - Level, attribute, point and item spawner edits have only been checked by re-reading the written save, not in game.
 - Cyberware swapping has only been checked by re-reading the written save, not in game. An implant may need to be removed and re-equipped at a ripperdoc for its effect to appear.
 - Playstyle builds, inventory changes, stash actions and relationship flags have only been checked by re-reading the written save, not in game.
+- World tab changes have only been checked by re-reading the written save, not in game.
 - Iconic weapons and unlocks include Phantom Liberty content.
 
 ## Build from source

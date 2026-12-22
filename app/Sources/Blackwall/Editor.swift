@@ -21,7 +21,7 @@ struct SaveRow: View {
     }
 }
 
-enum Page: String, CaseIterable { case build = "BUILD", character = "CHARACTER", body = "CYBERWARE", items = "ITEMS", stuff = "MY STUFF", deck = "CYBERDECK" }
+enum Page: String, CaseIterable { case build = "BUILD", character = "CHARACTER", body = "CYBERWARE", items = "ITEMS", stuff = "MY STUFF", world = "WORLD", deck = "CYBERDECK" }
 
 struct Editor: View {
     @EnvironmentObject var model: Model
@@ -58,6 +58,7 @@ struct Editor: View {
                     case .body: CyberwarePage()
                     case .items: ItemsPage()
                     case .stuff: BackpackPage()
+                    case .world: WorldPage()
                     case .deck: deck
                     }
                 }.padding(18)
@@ -97,7 +98,7 @@ struct Editor: View {
         HStack(spacing: 4) {
             ForEach(Page.allCases, id: \.self) { p in
                 Button { page = p } label: {
-                    Text(p.rawValue).font(Theme.hud(15, .heavy)).tracking(2).frame(maxWidth: .infinity).padding(.vertical, 8)
+                    Text(p.rawValue).font(Theme.hud(13, .heavy)).tracking(0.5).lineLimit(1).frame(maxWidth: .infinity).padding(.vertical, 8)
                         .foregroundStyle(page == p ? Color.black : .white)
                         .background(page == p ? Theme.cyan : Color.white.opacity(0.06), in: Cut())
                         .contentShape(Rectangle())

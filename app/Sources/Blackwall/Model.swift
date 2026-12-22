@@ -56,6 +56,10 @@ let actions: [(key: String, title: String)] = [
     @Published var stashed: Set<String> = []
     @Published var amounts: [String: String] = [:]
     @Published var romance: Set<String> = []
+    @Published var unstash: Set<String> = []
+    /// "" keeps the clock or the appearance as it is.
+    @Published var hour = ""
+    @Published var look = ""
     @Published private var working = 0
     var busy: Bool { working > 0 }
     @Published var message: String?
@@ -102,6 +106,9 @@ let actions: [(key: String, title: String)] = [
             character = loaded.character
             cart = [:]
             ware = [:]
+            unstash = []
+            hour = ""
+            look = ""
             removed = []
             stashed = []
             amounts = [:]
@@ -131,6 +138,9 @@ let actions: [(key: String, title: String)] = [
         if !changedSlots.isEmpty { result["slots"] = changedSlots }
         let edited = character.filter { info.character[$0.key] != $0.value }
         if !edited.isEmpty { result["character"] = edited }
+        if !unstash.isEmpty { result["unstash"] = Array(unstash) }
+        if let value = Int(hour) { result["hour"] = value }
+        if !look.isEmpty { result["look"] = look }
         if !removed.isEmpty { result["remove"] = Array(removed) }
         if !stashed.isEmpty { result["stash"] = Array(stashed) }
         if !newAmounts.isEmpty { result["quantity"] = newAmounts }
@@ -172,7 +182,7 @@ let actions: [(key: String, title: String)] = [
         let cash = (UInt32(money).map { $0 != info.money } ?? false) ? 1 : 0
         let edited = character.filter { info.character[$0.key] != $0.value }.count
         return numbers + toggled + deck + cash + edited + cart.count + ware.count + chosenActions.count
-            + removed.count + stashed.count + newAmounts.count + romance.symmetricDifference(info.relationships).count
+            + unstash.count + (hour.isEmpty ? 0 : 1) + (look.isEmpty ? 0 : 1) + removed.count + stashed.count + newAmounts.count + romance.symmetricDifference(info.relationships).count
     }
 
     func loadCatalog() async {
