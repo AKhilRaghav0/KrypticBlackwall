@@ -6,8 +6,6 @@ Kryptic Blackwall is a save editor for Cyberpunk 2077 on macOS. It lets you adju
 
 This is an unofficial fan project. It is not affiliated with CD PROJEKT RED.
 
-> The screenshots show the current source. The v0.3.0 download has the older interface.
-
 ## Supported versions
 
 | Setup | Status |
