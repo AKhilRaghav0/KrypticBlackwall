@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CP2077SaveEditor</RootNamespace><NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS0168;CS0219</NoWarn>
+    <GlobalJsonDisabled>true</GlobalJsonDisabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../vendor/WolvenKit/WolvenKit.RED4/WolvenKit.RED4.csproj" />
+    <None Update="Resources/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
