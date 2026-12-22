@@ -21,30 +21,51 @@ struct SaveRow: View {
     }
 }
 
+enum Page: String, CaseIterable { case build = "BUILD", character = "CHARACTER", items = "ITEMS", deck = "CYBERDECK" }
+
 struct Editor: View {
     @EnvironmentObject var model: Model
+    @State private var page = Page.build
+    @State private var renaming = false
+    @State private var trashing = false
+    @State private var newName = ""
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 Banner(title: "KRYPTIC BLACKWALL", subtitle: subtitle)
                 VStack(spacing: 14) {
-                    presets
-                    stats
-                    Card(title: "Boosts") {
-                        LazyVGrid(columns: columns, spacing: 10) {
-                            ForEach(boosts) { b in Tile(title: b.title, detail: b.detail, icon: icons[b.id] ?? "circle", isOn: member($model.on, b.id)) }
+                    saveTools
+                    tabs
+                    switch page {
+                    case .build:
+                        presets
+                        stats
+                        Card(title: "Boosts") {
+                            LazyVGrid(columns: columns, spacing: 10) {
+                                ForEach(boosts) { b in Tile(title: b.title, detail: b.detail, icon: icons[b.id] ?? "circle", isOn: member($model.on, b.id)) }
+                            }
                         }
-                    }
-                    Card(title: "Do once") {
-                        LazyVGrid(columns: columns, spacing: 10) {
-                            ForEach(actions, id: \.key) { a in Tile(title: a.title, icon: icons[a.key] ?? "circle", isOn: member($model.chosenActions, a.key)) }
+                        Card(title: "Do once") {
+                            LazyVGrid(columns: columns, spacing: 10) {
+                                ForEach(actions, id: \.key) { a in Tile(title: a.title, icon: icons[a.key] ?? "circle", isOn: member($model.chosenActions, a.key)) }
+                            }
                         }
+                    case .character: CharacterPage()
+                    case .items: ItemsPage()
+                    case .deck: deck
                     }
-                    deck
                 }.padding(18)
             }
         }
+        .alert("Rename save", isPresented: $renaming) {
+            TextField("Folder name", text: $newName)
+            Button("Rename") { Task { await model.rename(to: newName) } }
+            Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Move “\(model.selected?.name ?? "")” to the Trash?", isPresented: $trashing) {
+            Button("Move to Trash", role: .destructive) { Task { await model.trash() } }
+        } message: { Text("You can restore it from the Trash. Steam Cloud may also remove its copy.") }
         .background { ZStack { Theme.background; Scanlines() } }
         .safeAreaInset(edge: .bottom) { footer }
     }
@@ -52,6 +73,32 @@ struct Editor: View {
     private var subtitle: String {
         let save = model.saves.first { $0.path == model.selection }
         return save.map { "\($0.name)  //  LVL \($0.level)  //  CRED \($0.streetCred)" } ?? "CET"
+    }
+
+    private var saveTools: some View {
+        HStack(spacing: 8) {
+            Button("DUPLICATE") { Task { await model.duplicate() } }
+            Button("RENAME") { newName = model.selected?.name ?? ""; renaming = true }
+            Button("SHOW IN FINDER") { model.reveal() }
+            Button("BACKUP ALL") { Task { await model.backupAll() } }
+            Spacer()
+            Button("TRASH") { trashing = true }
+        }
+        .buttonStyle(NeonButton(color: .white.opacity(0.12)))
+        .disabled(model.busy)
+    }
+
+    private var tabs: some View {
+        HStack(spacing: 4) {
+            ForEach(Page.allCases, id: \.self) { p in
+                Button { page = p } label: {
+                    Text(p.rawValue).font(Theme.hud(15, .heavy)).tracking(2).frame(maxWidth: .infinity).padding(.vertical, 8)
+                        .foregroundStyle(page == p ? Color.black : .white)
+                        .background(page == p ? Theme.cyan : Color.white.opacity(0.06), in: Cut())
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityAddTraits(page == p ? .isSelected : [])
+            }
+        }
     }
 
     private var presets: some View {

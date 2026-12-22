@@ -45,6 +45,9 @@ let actions: [(key: String, title: String)] = [
     @Published var on: Set<String> = []
     @Published var chosenActions: Set<String> = []
     @Published var slots: [String] = []
+    @Published var character: [String: Int] = [:]
+    @Published var catalog: [Item] = []
+    @Published var cart: [Item: Int] = [:]
     @Published private var working = 0
     var busy: Bool { working > 0 }
     @Published var message: String?
@@ -88,6 +91,8 @@ let actions: [(key: String, title: String)] = [
             on = Set(boosts.filter { $0.isOn(loaded.stats) }.map(\.id))
             chosenActions = []
             slots = loaded.slots
+            character = loaded.character
+            cart = [:]
         } catch { message = error.localizedDescription }
     }
 
@@ -111,6 +116,9 @@ let actions: [(key: String, title: String)] = [
         var changedSlots: [String: String] = [:]
         for (index, id) in slots.enumerated() where id != info.slots[index] { changedSlots[String(index)] = id }
         if !changedSlots.isEmpty { result["slots"] = changedSlots }
+        let edited = character.filter { info.character[$0.key] != $0.value }
+        if !edited.isEmpty { result["character"] = edited }
+        if !cart.isEmpty { result["give"] = cart.map { ["id": $0.key.id, "qty": $0.value] as [String: Any] } }
         return result
     }
 
@@ -128,7 +136,71 @@ let actions: [(key: String, title: String)] = [
         let toggled = boosts.filter { $0.isOn(info.stats) != on.contains($0.id) }.count
         let deck = zip(slots, info.slots).filter { $0 != $1 }.count
         let cash = (UInt32(money).map { $0 != info.money } ?? false) ? 1 : 0
-        return numbers + toggled + deck + cash + chosenActions.count
+        let edited = character.filter { info.character[$0.key] != $0.value }.count
+        return numbers + toggled + deck + cash + edited + cart.count + chosenActions.count
+    }
+
+    func loadCatalog() async {
+        guard catalog.isEmpty else { return }
+        do { catalog = try await Engine.run([Item].self, ["items"]) } catch { message = error.localizedDescription }
+    }
+
+    // MARK: Save files. These only copy, rename or move whole save folders.
+
+    var selected: Save? { saves.first { $0.path == selection } }
+
+    private func manage(_ work: () throws -> String?) async {
+        do { let next = try work(); await reload(select: next) } catch { message = error.localizedDescription }
+    }
+
+    func duplicate() async {
+        guard let save = selected, let folder else { return }
+        await manage {
+            var target = "\(folder)/\(save.name)_copy", n = 2
+            while FileManager.default.fileExists(atPath: target) { target = "\(folder)/\(save.name)_copy\(n)"; n += 1 }
+            try FileManager.default.copyItem(atPath: save.path, toPath: target)
+            return target
+        }
+    }
+
+    func rename(to name: String) async {
+        guard let save = selected, let folder else { return }
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, clean != save.name else { return }
+        guard !clean.contains("/"), !clean.contains(":"), !clean.hasPrefix(".") else { message = "That name has characters a folder can't use."; return }
+        await manage {
+            try FileManager.default.moveItem(atPath: save.path, toPath: "\(folder)/\(clean)")
+            return "\(folder)/\(clean)"
+        }
+    }
+
+    func trash() async {
+        guard let save = selected else { return }
+        await manage {
+            try FileManager.default.trashItem(at: URL(fileURLWithPath: save.path), resultingItemURL: nil)
+            return nil
+        }
+    }
+
+    func reveal() {
+        guard let save = selected else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: save.path)])
+    }
+
+    func backupAll() async {
+        guard let folder else { return }
+        let format = DateFormatter()
+        format.dateFormat = "yyyyMMdd_HHmmss"
+        let target = NSHomeDirectory() + "/Documents/CyberpunkSaveBackups/" + format.string(from: Date())
+        working += 1
+        defer { working -= 1 }
+        do {
+            try await Task.detached {
+                try FileManager.default.createDirectory(atPath: (target as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(atPath: folder, toPath: target)
+            }.value
+            message = "All saves were copied to \((target as NSString).abbreviatingWithTildeInPath)."
+        } catch { message = error.localizedDescription }
     }
 
     func create() async {

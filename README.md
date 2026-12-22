@@ -24,11 +24,21 @@ No .NET install is needed.
 Your existing saves are never edited. Still, keep a copy of your saves folder, and
 note that Steam Cloud also uploads the new saves.
 
+## Features
+
+- Boosts and presets (health, RAM, armor, tank mode, critical hits and more)
+- Level, street cred, attributes and unspent points
+- Item spawner with search, and cyberdeck quickhack slots
+- Unlock vehicles and fast travel points, add iconic weapons
+- Save manager: duplicate, rename, show in Finder, back up all, move to Trash
+
 ## What has been tested
 
 One Mac (Apple Silicon), Steam, game version 2.5.1, with Phantom Liberty.
 Other setups are untested. Some boosts (charge jump, superhero landing, tank mode,
-upload speed) have not been confirmed in game. Iconic weapons and unlocks include
+upload speed) have not been confirmed in game.
+The level, attribute, point and item spawner edits have only been checked by re-reading
+the written save, not in game. Iconic weapons and unlocks include
 Phantom Liberty content.
 
 ## Build from source

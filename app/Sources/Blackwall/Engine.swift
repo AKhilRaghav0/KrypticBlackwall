@@ -10,11 +10,13 @@ struct Save: Decodable, Identifiable, Hashable {
 struct Program: Decodable, Identifiable, Hashable { let id, name: String }
 struct Info: Decodable {
     let money: UInt32
+    let character: [String: Int]
     let deck: String?
     let slots: [String]
     let programs: [Program]
     let stats: [String: Double]
 }
+struct Item: Decodable, Identifiable, Hashable { let id, name, type, quality: String }
 struct Created: Decodable { let created: String; let log: [String] }
 struct EngineError: LocalizedError, Decodable { let error: String; var errorDescription: String? { error } }
 

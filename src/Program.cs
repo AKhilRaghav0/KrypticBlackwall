@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using CP2077SaveEditor;
 
-// Commands:  saves <savesRoot> | info <saveDir> | apply <saveDir> <newDir> <changes.json>
+// Commands:  items | saves <savesRoot> | info <saveDir> | apply <saveDir> <newDir> <changes.json>
 // The last line of output starts with ##JSON## and holds the result.
 var json = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 void Out(object o) => Console.WriteLine("\n##JSON##" + JsonSerializer.Serialize(o, json));
@@ -11,6 +11,7 @@ try
 {
     switch (args.FirstOrDefault())
     {
+        case "items" when args.Length == 1: Out(Engine.Catalog().ToList()); break;
         case "saves" when args.Length == 2: Out(Saves(args[1])); break;
         case "info" when args.Length == 2: Out(Info(args[1])); break;
         case "apply" when args.Length == 4: Out(Apply(args[1], args[2], args[3])); break;
@@ -39,7 +40,7 @@ static object Info(string dir)
     var (deck, slots) = e.EquippedDeck();
     string[] stats = { "Health","Memory","Armor","MemoryRegenRateMult","DamageReduction","CanIgnoreStamina","QuickhacksCooldownReduction","CritChance","MaxSpeed","CarryCapacity","HasChargeJump","HasSuperheroFall","HasAutoReloader","HealthGeneralRegenRateMult" };
     return new {
-        money = e.Money, deck, slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
+        money = e.Money, deck, character = e.Character(), slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
         programs = Engine.Programs.Select(p => new { id = p.id.ToString(), p.name }).ToList(),
         stats = stats.ToDictionary(s => s, e.GetBoost) };
 }
@@ -66,6 +67,10 @@ static object Apply(string dir, string outDir, string changesFile)
     foreach (var (stat, v) in boosted) e.SetBoost(stat, (float)v);
     if (boosted.Count > 0) log.Add($"stat values changed: {boosted.Count}");
     foreach (var (slot, id) in c["slots"]?.AsObject() ?? new JsonObject()) { e.SetProgram(int.Parse(slot), ulong.Parse((string)id)); log.Add($"deck slot {int.Parse(slot) + 1} changed"); }
+    var character = c["character"]?.AsObject() ?? new JsonObject();
+    foreach (var (key, v) in character) e.SetCharacter(key, (int)v);
+    if (character.Count > 0) log.Add($"character values changed: {character.Count}");
+    foreach (var item in c["give"]?.AsArray() ?? new JsonArray()) log.Add(e.Spawn(ulong.Parse((string)item["id"]), (int)item["qty"]));
     if (log.Count == 0) throw new Exception("Nothing to change.");
 
     var bytes = e.Serialize();
