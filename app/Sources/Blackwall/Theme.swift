@@ -1,14 +1,20 @@
 import SwiftUI
 
 enum Theme {
-    static let background = Color(red: 0.055, green: 0.039, blue: 0.047)
-    static let panel = Color(red: 0.11, green: 0.063, blue: 0.075)
-    static let red = Color(red: 0.93, green: 0.19, blue: 0.23)
-    static let orange = Color(red: 0.98, green: 0.42, blue: 0.24)
-    static let cyan = Color(red: 0.40, green: 0.86, blue: 0.90)
-    static let yellow = Color(red: 0.98, green: 0.78, blue: 0.22)
+    static let background = Color(white: 0.043)
+    static let panel = Color(white: 0.095)
+    static let red = Color(red: 0.73, green: 0.32, blue: 0.29)      // rust
+    static let orange = Color(red: 0.878, green: 0.631, blue: 0.369) // sand, #E0A15E
+    static let sage = Color(red: 0.40, green: 0.535, blue: 0.385)
+    static let steel = Color(white: 0.59)
+    static let cream = Color(red: 0.93, green: 0.91, blue: 0.87)
+    static let ink = Color(white: 0.085)
+    static let yellow = Color(red: 0.95, green: 0.79, blue: 0.36)
     static let line = Color.white.opacity(0.09)
+    /// From rust to yellow, for the filled ticks of a bar.
+    static func warm(_ t: Double) -> Color { Color(red: 0.73 + 0.22 * t, green: 0.32 + 0.47 * t, blue: 0.29 + 0.07 * t) }
     static func hud(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { .system(size: size, weight: weight) }
+    static func wide(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy).width(.expanded) }
 }
 
 /// A slider drawn as slanted RAM-style cells.
@@ -18,23 +24,19 @@ struct SegmentBar: View {
     let step: Double
     let color: Color
     let label: String
+    var track = Color.white.opacity(0.1)
 
     var body: some View {
         GeometryReader { geo in
             Canvas { context, size in
                 let filled = (min(max(value, range.lowerBound), range.upperBound) - range.lowerBound) / (range.upperBound - range.lowerBound)
-                let cells = max(8, min(40, Int(size.width / 8)))
-                let width = (size.width - 6) / CGFloat(cells)
+                let cells = max(8, Int(size.width / 8))
+                let gap = size.width / CGFloat(cells)
                 for i in 0..<cells {
-                    let x = CGFloat(i) * width
-                    var cell = Path()
-                    cell.move(to: CGPoint(x: x + 6, y: 2))
-                    cell.addLine(to: CGPoint(x: x + width + 3, y: 2))
-                    cell.addLine(to: CGPoint(x: x + width - 3, y: size.height - 2))
-                    cell.addLine(to: CGPoint(x: x, y: size.height - 2))
-                    cell.closeSubpath()
+                    let tick = Path(roundedRect: CGRect(x: CGFloat(i) * gap, y: 1, width: min(4, gap - 2), height: size.height - 2), cornerRadius: 2)
                     let on = filled > 0 && Double(i) < filled * Double(cells)
-                    context.fill(cell, with: .color(on ? color : Color.white.opacity(0.08)))
+                    let warm = color == Theme.red ? Theme.warm(Double(i) / Double(cells)) : color
+                    context.fill(tick, with: .color(on ? warm : track))
                 }
             }
             .contentShape(Rectangle())
@@ -43,7 +45,6 @@ struct SegmentBar: View {
                 let raw = range.lowerBound + Double(part) * (range.upperBound - range.lowerBound)
                 value = (raw / step).rounded() * step
             })
-            .shadow(color: color.opacity(0.35), radius: 4)
         }
         .frame(height: 20)
         .accessibilityElement()
@@ -56,7 +57,7 @@ struct SegmentBar: View {
 }
 
 struct HudField: ViewModifier {
-    var color = Theme.cyan
+    var color = Theme.orange
     func body(content: Content) -> some View {
         content.textFieldStyle(.plain).font(.system(size: 14, weight: .bold, design: .monospaced)).foregroundStyle(color)
             .multilineTextAlignment(.trailing).padding(.horizontal, 10).padding(.vertical, 5)
@@ -81,7 +82,7 @@ struct HudPicker: View {
         Button { open = true } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title.capitalized).font(Theme.hud(11)).foregroundStyle(Theme.cyan)
+                    Text(title.capitalized).font(Theme.hud(11)).foregroundStyle(Theme.orange)
                     Text(options.first { $0.id == selection }?.name ?? "Empty").font(Theme.hud(14)).lineLimit(1)
                 }
                 Spacer(minLength: 4)
@@ -118,7 +119,7 @@ struct HudPicker: View {
 }
 
 struct Soft: Shape {
-    var radius: CGFloat = 9
+    var radius: CGFloat = 12
     func path(in r: CGRect) -> Path { Path(roundedRect: r, cornerRadius: radius, style: .continuous) }
 }
 
@@ -155,8 +156,8 @@ struct Banner: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.system(size: 28, weight: .black, design: .monospaced))
-                        .shadow(color: Theme.red, radius: 0, x: -2).shadow(color: Theme.cyan, radius: 0, x: 2)
-                    Text(subtitle).font(.system(.callout, design: .monospaced)).foregroundStyle(Theme.cyan)
+                        .shadow(color: Theme.red, radius: 0, x: -2).shadow(color: Theme.orange, radius: 0, x: 2)
+                    Text(subtitle).font(.system(.callout, design: .monospaced)).foregroundStyle(Theme.orange)
                 }.padding(22)
             }
             .overlay(alignment: .bottom) { Theme.red.frame(height: 2) }
@@ -167,8 +168,8 @@ extension View {
     /// The rounded translucent panel every section sits on.
     func panel(_ padding: CGFloat = 18) -> some View {
         self.padding(padding).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.panel.opacity(0.82), in: Soft(radius: 14))
-            .overlay(Soft(radius: 14).stroke(Theme.line, lineWidth: 1))
+            .background(Theme.panel.opacity(0.82), in: Soft(radius: 22))
+            .overlay(Soft(radius: 22).stroke(Theme.line, lineWidth: 1))
     }
 }
 

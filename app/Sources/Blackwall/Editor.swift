@@ -33,35 +33,16 @@ struct Shell: View {
     var body: some View {
         HStack(spacing: 0) {
             Sidebar(page: $page)
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        header
-                        content
-                    }
-                    .padding(.horizontal, 26).padding(.bottom, 18)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Plate(page: page)
+                    content
                 }
-                Footer()
+                .padding(.leading, 6).padding(.trailing, 16).padding(.vertical, 10)
             }
-            .background(alignment: .topTrailing) { Hero() }
         }
         .background(Theme.background)
         .ignoresSafeArea()
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(page.rawValue).font(.system(size: 40, weight: .bold))
-            if let save = model.selected {
-                HStack(spacing: 8) {
-                    Text(save.lifePath.isEmpty ? save.name : save.lifePath).foregroundStyle(.secondary)
-                    Text("•").foregroundStyle(.secondary)
-                    Text("\(save.hours, specifier: "%.1f") hours").foregroundStyle(Theme.cyan)
-                }.font(.system(size: 17))
-            }
-            Capsule().fill(Theme.red).frame(width: 60, height: 3).padding(.top, 2)
-        }
-        .padding(.top, 52).padding(.bottom, 8)
     }
 
     @ViewBuilder private var content: some View {
@@ -86,17 +67,55 @@ struct Shell: View {
     }
 }
 
-/// Header art, fading into the background.
-private struct Hero: View {
-    private static let art = Bundle.main.url(forResource: "banner", withExtension: "jpg").flatMap { NSImage(contentsOf: $0) }
+/// The page heading: a flat block of colour with wide type and the save's details.
+private struct Plate: View {
+    @EnvironmentObject var model: Model
+    let page: Page
+
+    private var color: Color {
+        switch page {
+        case .overview, .character: Theme.orange
+        case .cyberware, .cyberdeck: Theme.red
+        case .inventory, .world: Theme.sage
+        case .saves, .settings: Theme.steel
+        }
+    }
+
     var body: some View {
-        Color.clear.frame(height: 330)
-            .overlay(alignment: .topTrailing) {
-                if let art = Self.art { Image(nsImage: art).resizable().scaledToFill() }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                Text(page.rawValue.uppercased()).font(Theme.wide(34)).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer()
+                Image(systemName: "arrow.up.right").font(.system(size: 40, weight: .black))
             }
-            .clipped()
-            .mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom) }
-            .allowsHitTesting(false)
+            Theme.ink.frame(height: 1.5)
+            HStack(spacing: 18) {
+                if let save = model.selected {
+                    Text(save.name).font(Theme.wide(13)).lineLimit(1)
+                    Text(save.lifePath.isEmpty ? "V" : save.lifePath)
+                    Text("\(save.hours, specifier: "%.1f") hours")
+                    Text("Level \(save.level) / Cred \(save.streetCred)")
+                }
+                Spacer()
+                Barcode().frame(width: 74, height: 20)
+            }
+            .font(.system(size: 12, weight: .medium))
+        }
+        .padding(22).foregroundStyle(Theme.ink)
+        .background(color, in: Soft(radius: 26))
+        .padding(.top, 2)
+    }
+}
+
+private struct Barcode: View {
+    var body: some View {
+        Canvas { context, size in
+            var x: CGFloat = 0
+            for width in [2, 1, 3, 1, 1, 4, 2, 1, 3, 2, 1, 1, 3, 1, 2, 4, 1, 2, 1, 3, 1, 1, 2] as [CGFloat] {
+                context.fill(Path(CGRect(x: x, y: 0, width: width, height: size.height)), with: .color(Theme.ink))
+                x += width + 1.4
+            }
+        }.accessibilityHidden(true)
     }
 }
 
@@ -129,7 +148,7 @@ private struct Sidebar: View {
                     Text("Cyberpunk 2077 Save Editor").font(.system(size: 10)).foregroundStyle(.secondary)
                 }
             }
-            .padding(.top, 46).padding(.bottom, 16)
+            .padding(.top, 40).padding(.bottom, 12)
 
             Button { picking = true } label: {
                 HStack(spacing: 10) {
@@ -137,42 +156,81 @@ private struct Sidebar: View {
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
                 }
-                .padding(8).background(Theme.red.opacity(0.12), in: Soft(radius: 11))
-                .overlay(Soft(radius: 11).stroke(Theme.red.opacity(0.8), lineWidth: 1))
+                .padding(8).background(Color.white.opacity(0.06), in: Soft(radius: 16))
+                .overlay(Soft(radius: 16).stroke(Color.white.opacity(0.12), lineWidth: 1))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .popover(isPresented: $picking, arrowEdge: .trailing) {
                 SaveList { picking = false }.frame(width: 280, height: 440).background(Theme.panel)
             }
-            .padding(.bottom, 14)
+            .padding(.bottom, 2)
 
+            label("Edit")
             ForEach([Page.overview, .character, .cyberware, .cyberdeck, .inventory, .world], id: \.self) { item($0) }
-            Divider().padding(.vertical, 8)
+            label("Files")
             item(.saves)
-            Spacer()
             item(.settings)
+            Spacer(minLength: 8)
+            CreateCard()
         }
-        .padding(.horizontal, 14).padding(.bottom, 14)
-        .frame(width: 250)
-        .background(LinearGradient(colors: [Color(red: 0.19, green: 0.05, blue: 0.08), Color(red: 0.08, green: 0.04, blue: 0.05)], startPoint: .top, endPoint: .bottom))
-        .overlay(alignment: .trailing) { Theme.line.frame(width: 1) }
+        .padding(.horizontal, 12).padding(.bottom, 12)
+        .frame(width: 232)
+        .background(LinearGradient(colors: [.white.opacity(0.085), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), in: Soft(radius: 28))
+        .overlay(Soft(radius: 28).stroke(Color.white.opacity(0.14), lineWidth: 1))
+        .padding(10)
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary).padding(.leading, 12).padding(.top, 10).padding(.bottom, 2)
     }
 
     private func item(_ target: Page) -> some View {
-        Button { page = target } label: {
-            HStack(spacing: 14) {
-                Image(systemName: target.icon).font(.system(size: 16)).frame(width: 24)
-                Text(target.rawValue).font(.system(size: 14, weight: page == target ? .semibold : .regular))
+        let on = page == target
+        return Button { page = target } label: {
+            HStack(spacing: 12) {
+                Image(systemName: target.icon).font(.system(size: 14, weight: .medium)).frame(width: 22)
+                Text(target.rawValue).font(.system(size: 13.5, weight: on ? .semibold : .regular))
                 Spacer()
             }
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(page == target ? Theme.red.opacity(0.28) : .clear, in: Soft())
-            .overlay(Soft().stroke(page == target ? Theme.red.opacity(0.55) : .clear, lineWidth: 1))
+            .foregroundStyle(on ? Theme.ink : Color.white.opacity(0.85))
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(on ? Theme.cream : .clear, in: Capsule())
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(page == target ? .isSelected : [])
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Writes the pending changes. It never touches the save they came from.
+private struct CreateCard: View {
+    @EnvironmentObject var model: Model
+
+    private var ready: Bool { !model.busy && !model.changes.isEmpty }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Button { Task { await model.create() } } label: {
+                VStack(spacing: 8) {
+                    ZStack {
+                        Circle().fill(Theme.ink).frame(width: 34, height: 34)
+                        if model.busy { ProgressView().controlSize(.small).colorScheme(.dark) }
+                        else { Image(systemName: "plus").font(.system(size: 15, weight: .bold)).foregroundStyle(.white) }
+                    }
+                    Text("Create new save").font(.system(size: 13, weight: .semibold))
+                    Text(model.changeCount == 0 ? "Your saves are never edited" : "\(model.changeCount) change\(model.changeCount == 1 ? "" : "s") ready")
+                        .font(.system(size: 10)).opacity(0.65)
+                }
+                .frame(maxWidth: .infinity).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).disabled(!ready)
+            if model.changeCount > 0 {
+                Button("Revert") { Task { await model.load() } }.buttonStyle(.plain).font(.system(size: 11, weight: .semibold)).underline()
+            }
+        }
+        .foregroundStyle(Theme.ink).padding(.vertical, 14)
+        .background(model.changeCount > 0 ? Theme.orange : Theme.cream, in: Soft(radius: 20))
     }
 }
 
@@ -183,7 +241,7 @@ struct SaveRow: View {
             Thumbnail(path: save.screenshot).frame(width: 66, height: 42).clipShape(Soft(radius: 6))
             VStack(alignment: .leading, spacing: 2) {
                 Text(save.name).font(Theme.hud(13)).lineLimit(1)
-                Text("LVL \(save.level) • \(save.hours, specifier: "%.1f") h").font(.caption).foregroundStyle(Theme.cyan)
+                Text("LVL \(save.level) • \(save.hours, specifier: "%.1f") h").font(.caption).foregroundStyle(Theme.orange)
                 Text(save.modified).font(.caption2).foregroundStyle(.secondary)
             }
         }
@@ -212,27 +270,6 @@ struct SaveList: View {
     }
 }
 
-private struct Footer: View {
-    @EnvironmentObject var model: Model
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "checkmark.shield").font(.title2).foregroundStyle(Theme.red)
-            Text("Original save protected").font(Theme.hud(14)).fixedSize()
-            Theme.line.frame(width: 1, height: 28)
-            Text(model.changeCount == 0 ? "No changes yet. Your existing saves are never edited."
-                 : "\(model.changeCount) change\(model.changeCount == 1 ? "" : "s") ready to write to a new save.")
-                .font(.callout).foregroundStyle(model.changeCount == 0 ? Color.secondary : Theme.cyan).lineLimit(2)
-            Spacer()
-            if model.busy { ProgressView().controlSize(.small) }
-            Button("Revert") { Task { await model.load() } }.buttonStyle(NeonButton(color: .quiet))
-            Button { Task { await model.create() } } label: { Label("Create new save", systemImage: "plus") }
-                .buttonStyle(NeonButton()).disabled(model.busy || model.changes.isEmpty)
-        }
-        .panel(14)
-        .padding(.horizontal, 26).padding(.bottom, 18).padding(.top, 8)
-    }
-}
-
 struct OverviewPage: View {
     @EnvironmentObject var model: Model
 
@@ -248,7 +285,7 @@ struct OverviewPage: View {
         BuildPresets()
         Card(title: "Stats · bonus added to V") {
             Amount(title: "Health", value: $model.health, range: 0...100000, step: 500, color: Theme.red)
-            Amount(title: "RAM", value: $model.ram, range: 0...200, step: 1, color: Theme.cyan)
+            Amount(title: "RAM", value: $model.ram, range: 0...200, step: 1, color: Theme.orange)
             Amount(title: "Armor", value: $model.armor, range: 0...10000, step: 100, color: Theme.yellow)
         }
         Card(title: "Boosts") {
@@ -271,8 +308,8 @@ struct CharacterPage: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            headline("Level", "Level", 1...60, "chevron.up.2")
-            headline("Street Cred", "StreetCred", 1...50, "star")
+            headline("Level", "Level", 1...60, Theme.red)
+            headline("Street cred", "StreetCred", 1...50, Theme.sage)
         }
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
@@ -308,17 +345,18 @@ struct CharacterPage: View {
         Binding(get: { Double(model.character[key] ?? 0) }, set: { model.character[key] = Int(min(max($0, range.lowerBound), range.upperBound)) })
     }
 
-    @ViewBuilder private func headline(_ title: String, _ key: String, _ range: ClosedRange<Double>, _ icon: String) -> some View {
+    @ViewBuilder private func headline(_ title: String, _ key: String, _ range: ClosedRange<Double>, _ color: Color) -> some View {
         if model.character[key] != nil {
-            HStack(spacing: 16) {
-                Image(systemName: icon).font(.system(size: 30, weight: .medium)).foregroundStyle(Theme.red).frame(width: 40)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(.system(size: 13))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title.uppercased()).font(Theme.wide(13))
+                HStack(spacing: 14) {
                     TextField(title, value: value(key, range), format: .number).labelsHidden().textFieldStyle(.plain)
-                        .font(.system(size: 34, weight: .bold)).frame(width: 60)
+                        .font(Theme.wide(46)).frame(width: 90)
+                    SegmentBar(value: value(key, range), range: range, step: 1, color: Theme.ink, label: title, track: Theme.ink.opacity(0.2))
                 }
-                SegmentBar(value: value(key, range), range: range, step: 1, color: Theme.red, label: title)
-            }.panel()
+            }
+            .foregroundStyle(Theme.ink).padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background(color, in: Soft(radius: 22))
         }
     }
 

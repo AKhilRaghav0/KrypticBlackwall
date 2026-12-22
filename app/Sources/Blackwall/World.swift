@@ -51,7 +51,7 @@ struct StashPage: View {
                         Button(model.unstash.contains(item.key) ? "Taking ✓" : "Take") {
                             if model.unstash.remove(item.key) == nil { model.unstash.insert(item.key) }
                         }
-                        .buttonStyle(NeonButton(color: Theme.cyan.opacity(model.unstash.contains(item.key) ? 0.9 : 0.3)))
+                        .buttonStyle(NeonButton(color: Theme.orange.opacity(model.unstash.contains(item.key) ? 0.9 : 0.3)))
                     }
                     .padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.04))
                 }

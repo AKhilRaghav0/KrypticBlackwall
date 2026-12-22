@@ -31,7 +31,7 @@ struct ItemsPage: View {
         }
         Card(title: "Item spawner") {
             TextField("Search items…", text: $search).textFieldStyle(.plain).font(Theme.hud(16))
-                .padding(10).background(Color.white.opacity(0.06), in: Soft()).overlay(Soft().stroke(Theme.cyan.opacity(0.4)))
+                .padding(10).background(Color.white.opacity(0.06), in: Soft()).overlay(Soft().stroke(Theme.orange.opacity(0.4)))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 6)], spacing: 6) {
                 ForEach(categories, id: \.self) { name in
                     Button(categoryNames[name] ?? name) { category = name }
@@ -46,7 +46,7 @@ struct ItemsPage: View {
                         Text(item.name).font(Theme.hud(14, .semibold))
                         Spacer()
                         Text(item.quality).font(Theme.hud(11)).foregroundStyle(Theme.yellow)
-                        Button("Add") { model.cart[item, default: 0] += 1 }.buttonStyle(NeonButton(color: Theme.cyan.opacity(0.35)))
+                        Button("Add") { model.cart[item, default: 0] += 1 }.buttonStyle(NeonButton(color: Theme.orange.opacity(0.35)))
                             .accessibilityLabel("Add \(item.name) \(item.quality)")
                     }
                     .padding(.horizontal, 10).padding(.vertical, 2).background(Color.white.opacity(0.03), in: Soft())

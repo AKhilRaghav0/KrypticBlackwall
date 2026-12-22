@@ -38,7 +38,7 @@ struct BackpackPage: View {
                     model.removed.remove(item.key)
                     if model.stashed.remove(item.key) == nil { model.stashed.insert(item.key) }
                 }
-                .buttonStyle(NeonButton(color: Theme.cyan.opacity(model.stashed.contains(item.key) ? 0.9 : 0.3)))
+                .buttonStyle(NeonButton(color: Theme.orange.opacity(model.stashed.contains(item.key) ? 0.9 : 0.3)))
             }
             Button(model.removed.contains(item.key) ? "Undo" : "Delete") {
                 model.stashed.remove(item.key)

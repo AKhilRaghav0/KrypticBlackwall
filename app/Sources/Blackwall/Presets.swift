@@ -78,18 +78,21 @@ struct BuildPresets: View {
             Text("Sets level 60, street cred 50, attributes and implants in one tap. Perks you already own stay as they are.")
                 .font(.caption).foregroundStyle(.secondary)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 195), spacing: 10)], spacing: 10) {
-                ForEach(builds) { build in
+                ForEach(Array(builds.enumerated()), id: \.element.id) { index, build in
+                    let color = [Theme.red, Theme.orange, Theme.sage, Theme.steel, Theme.cream, Theme.yellow][index % 6]
                     Button { Task { await model.use(build) } } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: build.icon).font(.title3).foregroundStyle(Theme.red).frame(width: 26)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(build.title).font(Theme.hud(14))
-                                Text(build.detail).font(.caption).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text(String(format: "%02d", index + 1)).font(Theme.wide(12))
+                                Spacer()
+                                Image(systemName: build.icon).font(.system(size: 18, weight: .bold))
                             }
-                            Spacer(minLength: 0)
+                            Theme.ink.opacity(0.7).frame(height: 1)
+                            Text(build.title.uppercased()).font(Theme.wide(13)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(build.detail).font(.system(size: 11, weight: .medium)).opacity(0.75)
                         }
-                        .padding(12).background(Color.white.opacity(0.05), in: Soft()).overlay(Soft().stroke(Theme.line, lineWidth: 1))
-                        .contentShape(Rectangle())
+                        .foregroundStyle(Theme.ink).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(color, in: Soft(radius: 18)).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
