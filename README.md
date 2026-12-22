@@ -31,10 +31,10 @@ Download `KrypticBlackwall-arm64.dmg` from this repository’s [GitHub Releases 
 
 ## How to use
 
-1. Make a backup of your saves before editing. You can copy the saves folder yourself or use **Backup All** in the app.
+1. Make a backup of your saves before editing. You can copy the saves folder yourself or use **Backup All** on **Save Manager**.
 2. The app looks for your saves automatically. If it finds none, or you keep them elsewhere, use **Choose Folder** or the folder button and select your `saves` folder or the game folder.
-3. Select a save from the sidebar. Reading it takes 10–15 seconds.
-4. Choose a tab and make your changes. Presets only fill in the controls; **Revert** discards pending edits and re-reads the selected save.
+3. Select a save from the save picker in the sidebar. Reading it takes 10–15 seconds.
+4. Use the sidebar to open **Overview**, **Character**, **Cyberware**, **Cyberdeck**, **Inventory** or **World** and make your changes. **Inventory** has **Carried**, **Stash** and **Add items** pages. Use **Save Manager** to manage saves and **Settings** for app preferences. Presets only fill in the controls; **Revert** discards pending edits and re-reads the selected save.
 5. Press **Create New Save** to write your changes.
 6. In Cyberpunk 2077, load the save whose name starts with `Blackwall_`.
 
@@ -48,25 +48,23 @@ The usual save location is:
 
 These controls are available in the app. See [Testing and limitations](#testing-and-limitations) for what has been checked in game.
 
-### Build
+### Overview
 
 Adjust health, RAM and armor bonuses, set your money, or use a preset. Boost controls cover health regeneration, netrunning, critical hits, stamina, reloading, movement, carry weight, cyberware capacity, tank mode, charge jump and superhero landing.
 
 Six playstyle builds — Netrunner, Sandevistan solo, Solo tank, Tech engineer, Stealth katana and Smart gunner — fill in level 60, street cred 50, attributes and implants. Netrunner also fills in quickhacks. Perks you already own stay as they are. Sandevistan and Berserk builds replace the cyberdeck, so quickhacks cannot be used with them.
 
-One-time actions let you maximise perks and skills, add iconic weapons, upgrade gear, increase magazine size, add crafting materials, and unlock vehicles and fast travel points.
+One-time actions let you maximise perks and skills, add iconic weapons, upgrade gear, increase magazine size, and add crafting materials.
 
-![Build tab](docs/build.jpg)
+![Overview page](docs/build.jpg)
 
-*Build presets, stat bonuses, boosts and one-time actions.*
+*Overview presets, stat bonuses, boosts and one-time actions.*
 
 ### Character
 
 Edit level, street cred, attributes, and unspent attribute, perk and Relic points.
 
-Experimental relationship flags are available for Judy, Panam, River, Kerry and Johnny. Quests may overwrite these flags.
-
-![Character tab](docs/character.jpg)
+![Character page](docs/character.jpg)
 
 *Character progression and unspent points.*
 
@@ -74,45 +72,57 @@ Experimental relationship flags are available for Judy, Panam, River, Kerry and 
 
 Choose replacement implants for cyberware slots by body area. The picker offers the best tier of each implant available in the catalogue. An implant may need to be removed and re-equipped at a ripperdoc before its effect appears in game.
 
-![Cyberware tab](docs/cyberware.jpg)
+![Cyberware page](docs/cyberware.jpg)
 
 *Installed cyberware and replacement implant choices.*
-
-### Items
-
-Search the item catalogue by category and queue items with quantities to add to the new save. Categories include weapons, cyberware, clothing, consumables, gadgets, mods, quickhacks, parts and materials.
-
-![Items tab](docs/items.jpg)
-
-*Search for items and choose what to add.*
-
-### My Stuff
-
-Search what you carry, change stack amounts, send weapons and clothing to the stash, or delete items. Equipped gear, quest items and money are not listed.
-
-![My Stuff tab](docs/inventory.jpg)
-
-*Carried items, stack amounts and stash actions.*
 
 ### Cyberdeck
 
 Change the quickhacks assigned to your equipped cyberdeck’s slots, choosing from the programs built into the app, including Blackwall Gateway.
 
-![Cyberdeck tab](docs/cyberdeck.jpg)
+![Cyberdeck page](docs/cyberdeck.jpg)
 
 *Quickhack assignments for the equipped cyberdeck.*
 
+### Inventory
+
+#### Carried
+
+Search what you carry, change stack amounts, send weapons and clothing to the stash, or delete items. Equipped gear, quest items and money are not listed.
+
+![Inventory — Carried page](docs/inventory.jpg)
+
+*Carried items, stack amounts and stash actions.*
+
+#### Stash
+
+Take items back out of the stash.
+
+#### Add items
+
+Search the item catalogue by category and queue items with quantities to add to the new save. Categories include weapons, cyberware, clothing, consumables, gadgets, mods, quickhacks, parts and materials.
+
 ### World
 
-Move the game clock forward to a chosen hour, copy V's look from another save of the same body type, or take items back out of the stash. Copying V's look is experimental.
+Move the game clock forward to a chosen hour, copy V's look from another save of the same body type, or unlock vehicles and fast travel points. Copying V's look is experimental.
 
-![World tab](docs/world.jpg)
+Experimental relationship flags are available for Judy, Panam, River, Kerry and Johnny. Quests may overwrite these flags.
 
-*Game clock, experimental look copying and stash retrieval.*
+![World page](docs/world.jpg)
 
-### Save management
+*Game clock, experimental look copying, unlocks and relationship flags.*
+
+### Save Manager
 
 Duplicate or rename a save, show it in Finder, back up all saves, or move a save to the Trash.
+
+![Save Manager page](docs/saves.jpg)
+
+*Save management and backups.*
+
+### Settings
+
+Manage app preferences.
 
 ## How it compares
 
@@ -146,7 +156,7 @@ Testing has been limited to one Apple Silicon Mac, the Steam version of Cyberpun
 - Level, attribute, point and item spawner edits have only been checked by re-reading the written save, not in game.
 - Cyberware swapping has only been checked by re-reading the written save, not in game. An implant may need to be removed and re-equipped at a ripperdoc for its effect to appear.
 - Playstyle builds, inventory changes, stash actions and relationship flags have only been checked by re-reading the written save, not in game.
-- World tab changes have only been checked by re-reading the written save, not in game.
+- World page changes have only been checked by re-reading the written save, not in game.
 - Iconic weapons and unlocks include Phantom Liberty content.
 
 ## Build from source
@@ -177,7 +187,7 @@ The script builds the SwiftUI app and bundles the C# save engine with its .NET r
 
 - **WolvenKit** provides the save reading and writing components included in this project. See [LICENSE-WolvenKit-GPL3](LICENSE-WolvenKit-GPL3).
 - **CyberCAT-SimpleGUI** provides MIT-licensed parts used in this project. See [LICENSE-CyberCAT-SimpleGUI-MIT](LICENSE-CyberCAT-SimpleGUI-MIT).
-- The app banner was generated with AI; the icon and installer window are drawn by code in this repository.
+- The header art, icon and installer window are drawn by code in this repository: `app/art/hero.swift`, `app/icon.swift` and `app/dmg/background.swift`.
 
 ## Licence
 

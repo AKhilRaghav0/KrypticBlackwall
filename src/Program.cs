@@ -30,7 +30,7 @@ static object Saves(string root) => Directory.GetDirectories(root)
         try { m = JsonNode.Parse(File.ReadAllText(Path.Combine(d, "metadata.9.json")))["Data"]["metadata"]; } catch { }
         var shot = Path.Combine(d, "screenshot.png");
         return new { name = Path.GetFileName(d), path = d, modified = File.GetLastWriteTime(Path.Combine(d, "sav.dat")).ToString("d MMM, HH:mm"),
-            level = (int?)(double?)m?["level"] ?? 0, streetCred = (int?)(double?)m?["streetCred"] ?? 0,
+            lifePath = (string)m?["lifePath"] ?? "", level = (int?)(double?)m?["level"] ?? 0, streetCred = (int?)(double?)m?["streetCred"] ?? 0,
             hours = Math.Round(((double?)m?["playTime"] ?? 0) / 3600, 1), screenshot = File.Exists(shot) ? shot : null };
     }).ToList();
 

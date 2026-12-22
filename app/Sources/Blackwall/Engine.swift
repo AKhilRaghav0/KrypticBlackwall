@@ -1,7 +1,7 @@
 import Foundation
 
 struct Save: Decodable, Identifiable, Hashable {
-    let name, path, modified: String
+    let name, path, modified, lifePath: String
     let level, streetCred: Int
     let hours: Double
     let screenshot: String?

@@ -66,7 +66,7 @@ extension Model {
             if let program = info.programs.first(where: { $0.name == name }) { slots[index] = program.id }
         }
         on.insert("capacity")
-        message = "\(build.title) is filled in. Check the Character, Cyberware and Cyberdeck tabs, then press Create New Save."
+        message = "\(build.title) is filled in. Check the Character, Cyberware and Cyberdeck pages, then press Create new save."
     }
 }
 
@@ -81,14 +81,14 @@ struct BuildPresets: View {
                 ForEach(builds) { build in
                     Button { Task { await model.use(build) } } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: build.icon).font(.title3).foregroundStyle(Theme.cyan).frame(width: 26)
+                            Image(systemName: build.icon).font(.title3).foregroundStyle(Theme.red).frame(width: 26)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(build.title.uppercased()).font(Theme.hud(14, .heavy))
+                                Text(build.title).font(Theme.hud(14))
                                 Text(build.detail).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
                         }
-                        .padding(10).background(Color.white.opacity(0.05)).overlay(Rectangle().stroke(Theme.cyan.opacity(0.35), lineWidth: 1))
+                        .padding(12).background(Color.white.opacity(0.05), in: Soft()).overlay(Soft().stroke(Theme.line, lineWidth: 1))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

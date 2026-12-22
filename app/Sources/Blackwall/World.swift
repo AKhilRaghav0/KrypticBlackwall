@@ -3,7 +3,6 @@ import SwiftUI
 /// The clock, V's look and the stash.
 struct WorldPage: View {
     @EnvironmentObject var model: Model
-    @State private var search = ""
 
     private var clock: String {
         guard let seconds = model.info?.clock, seconds >= 0 else { return "unknown" }
@@ -22,6 +21,21 @@ struct WorldPage: View {
                         + model.saves.filter { $0.path != model.selection }.map { (id: $0.path, name: "\($0.name) · Lv \($0.level)") },
                       selection: $model.look)
         }
+        Card(title: "Unlock") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 10)], spacing: 10) {
+                Tile(title: "All vehicles", icon: "car.fill", isOn: member($model.chosenActions, "vehicles"))
+                Tile(title: "Fast travel points", icon: "map.fill", isOn: member($model.chosenActions, "fastTravel"))
+            }
+        }
+        Relationships()
+    }
+}
+
+struct StashPage: View {
+    @EnvironmentObject var model: Model
+    @State private var search = ""
+
+    var body: some View {
         let items = (model.info?.stash ?? []).filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
         Card(title: "Stash · \(model.info?.stash.count ?? 0) items") {
             TextField("Search the stash…", text: $search).textFieldStyle(.plain).font(Theme.hud(14)).padding(10)
@@ -34,7 +48,7 @@ struct WorldPage: View {
                             Text(item.quantity > 1 ? "\(item.type) · \(item.quantity)" : item.type).font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 4)
-                        Button(model.unstash.contains(item.key) ? "TAKING ✓" : "TAKE") {
+                        Button(model.unstash.contains(item.key) ? "Taking ✓" : "Take") {
                             if model.unstash.remove(item.key) == nil { model.unstash.insert(item.key) }
                         }
                         .buttonStyle(NeonButton(color: Theme.cyan.opacity(model.unstash.contains(item.key) ? 0.9 : 0.3)))

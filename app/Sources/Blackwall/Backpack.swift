@@ -34,13 +34,13 @@ struct BackpackPage: View {
                     .padding(5).background(Color.white.opacity(0.06))
             }
             if item.canStash {
-                Button(model.stashed.contains(item.key) ? "TO STASH ✓" : "STASH") {
+                Button(model.stashed.contains(item.key) ? "To stash ✓" : "Stash") {
                     model.removed.remove(item.key)
                     if model.stashed.remove(item.key) == nil { model.stashed.insert(item.key) }
                 }
                 .buttonStyle(NeonButton(color: Theme.cyan.opacity(model.stashed.contains(item.key) ? 0.9 : 0.3)))
             }
-            Button(model.removed.contains(item.key) ? "UNDO" : "DELETE") {
+            Button(model.removed.contains(item.key) ? "Undo" : "Delete") {
                 model.stashed.remove(item.key)
                 if model.removed.remove(item.key) == nil { model.removed.insert(item.key) }
             }
