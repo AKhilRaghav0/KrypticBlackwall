@@ -114,6 +114,23 @@ let actions: [(key: String, title: String)] = [
         return result
     }
 
+    /// One-tap setups. They only fill in the controls; nothing is written until "Create New Save".
+    func preset(health: Double, ram: Double, armor: Double, boosts wanted: Set<String>) {
+        self.health = health
+        self.ram = ram
+        self.armor = armor
+        on = wanted
+    }
+
+    var changeCount: Int {
+        guard let info else { return 0 }
+        let numbers = [("Health", health), ("Memory", ram), ("Armor", armor)].filter { abs($0.1 - (info.stats[$0.0] ?? 0)) > 0.5 }.count
+        let toggled = boosts.filter { $0.isOn(info.stats) != on.contains($0.id) }.count
+        let deck = zip(slots, info.slots).filter { $0 != $1 }.count
+        let cash = (UInt32(money).map { $0 != info.money } ?? false) ? 1 : 0
+        return numbers + toggled + deck + cash + chosenActions.count
+    }
+
     func create() async {
         guard let source = selection, let folder else { return }
         working += 1
