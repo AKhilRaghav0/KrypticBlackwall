@@ -73,7 +73,7 @@ struct Editor: View {
 
     private var subtitle: String {
         let save = model.saves.first { $0.path == model.selection }
-        return save.map { "\($0.name)  //  LVL \($0.level)  //  CRED \($0.streetCred)" } ?? "CET"
+        return save.map { "\($0.name)  //  LVL \($0.level)  //  CRED \($0.streetCred)" } ?? "NIGHT CITY"
     }
 
     private var saveTools: some View {

@@ -3,7 +3,7 @@ import SwiftUI
 @main struct BlackwallApp: App {
     @StateObject private var model = Model()
     var body: some Scene {
-        Window("Kryptic Blackwall CET", id: "main") {
+        Window("Kryptic Blackwall", id: "main") {
             ContentView().environmentObject(model).frame(minWidth: 940, minHeight: 680)
                 .preferredColorScheme(.dark).tint(Theme.cyan)
         }
@@ -18,7 +18,7 @@ struct ContentView: View {
         Group {
             if model.folder == nil { Welcome() } else { browser }
         }
-        .alert("Kryptic Blackwall CET", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+        .alert("Kryptic Blackwall", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
             Button("OK") {}
         } message: { Text(model.message ?? "") }
     }
@@ -62,12 +62,12 @@ struct Welcome: View {
     @EnvironmentObject var model: Model
     var body: some View {
         VStack(spacing: 0) {
-            Banner(title: "KRYPTIC BLACKWALL", subtitle: "CET  //  Save editor for Cyberpunk 2077 on macOS", height: 260)
+            Banner(title: "KRYPTIC BLACKWALL", subtitle: "Save editor for Cyberpunk 2077 on macOS", height: 260)
             VStack(spacing: 18) {
                 Text("No saves were found in the usual place. Choose your saves folder, or the folder the game is installed in.")
                     .multilineTextAlignment(.center).frame(maxWidth: 440)
                 Button("CHOOSE FOLDER") { Task { await model.chooseFolder() } }.buttonStyle(NeonButton())
-                Text("Unofficial fan tool. Not affiliated with CD PROJEKT RED or the Cyber Engine Tweaks mod.")
+                Text("Unofficial fan tool. Not affiliated with CD PROJEKT RED.")
                     .font(.caption).foregroundStyle(.secondary)
             }.padding(40).frame(maxWidth: .infinity, maxHeight: .infinity)
         }.background(Theme.background)

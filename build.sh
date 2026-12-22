@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 swift build -c release --package-path app
-NAME="Kryptic Blackwall CET"
+NAME="Kryptic Blackwall"
 rm -rf dist
 APP="dist/$NAME.app/Contents"
 mkdir -p "$APP/MacOS" "$APP/Resources"
@@ -13,7 +13,7 @@ strip -S "$APP/MacOS/Blackwall"   # drops build paths from the binary
 rm -rf src/bin src/obj vendor/WolvenKit/*/bin vendor/WolvenKit/*/obj
 dotnet publish src -c Release "-p:PathMap=$PWD=/src%2c$HOME=/home" -r osx-arm64 --self-contained -p:PublishReadyToRun=true -o "$APP/Resources/engine" -p:DebugType=none -v quiet
 cp LICENSE LICENSE-* "$APP/Resources/"
-swift app/icon.swift app/art/icon-source.png dist/icon.png
+swift app/icon.swift dist/icon.png
 cp app/art/banner.jpg "$APP/Resources/"
 mkdir dist/AppIcon.iconset
 for s in 16 32 128 256 512; do
@@ -38,5 +38,6 @@ cat > "$APP/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --deep -s - "dist/$NAME.app"
-ditto -c -k --keepParent "dist/$NAME.app" "dist/KrypticBlackwallCET-arm64.zip"
-echo "Built dist/$NAME.app and dist/KrypticBlackwallCET-arm64.zip"
+ditto -c -k --keepParent "dist/$NAME.app" "dist/KrypticBlackwall-arm64.zip"
+app/dmg/make.sh "dist/$NAME.app" dist/KrypticBlackwall-arm64.dmg
+echo "Built dist/KrypticBlackwall-arm64.dmg, dist/$NAME.app and dist/KrypticBlackwall-arm64.zip"

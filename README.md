@@ -1,21 +1,32 @@
-![Kryptic Blackwall CET banner](docs/banner.jpg)
+![Kryptic Blackwall banner](docs/banner.jpg)
 
-# Kryptic Blackwall CET
+# Kryptic Blackwall
 
-Kryptic Blackwall CET is a save editor for Cyberpunk 2077 on macOS. It lets you adjust your character, add items, change cyberware and quickhacks, and manage your saves through a native Mac interface. Edits are written to a new save so you can keep your original.
+Kryptic Blackwall is a save editor for Cyberpunk 2077 on macOS. It lets you adjust your character, add items, change cyberware and quickhacks, and manage your saves through a native Mac interface. Edits are written to a new save so you can keep your original.
 
-This is an unofficial fan project. It is not affiliated with CD PROJEKT RED and is unrelated to the Cyber Engine Tweaks mod.
+This is an unofficial fan project. It is not affiliated with CD PROJEKT RED.
+
+## Supported versions
+
+| Setup | Status |
+| --- | --- |
+| Cyberpunk 2077 2.5.1, Steam on Mac, with Phantom Liberty | Tested |
+| Other game versions | Not tested |
+| Other stores | Not tested |
+| Without Phantom Liberty | Not tested |
+
+Requires macOS 14 or later on Apple Silicon. Intel Macs are not supported.
 
 ## Download and first launch
 
-Download `KrypticBlackwallCET-arm64.zip` from this repository’s [GitHub Releases page](../../releases). The app is built for Apple Silicon and requires macOS 14 or later. No separate .NET installation is needed to use the downloaded app.
+Download `KrypticBlackwall-arm64.dmg` from this repository’s [GitHub Releases page](../../releases). The app is built for Apple Silicon and requires macOS 14 or later. No separate .NET installation is needed to use the downloaded app.
 
-1. Unzip `KrypticBlackwallCET-arm64.zip` and drag the app to Applications.
+1. Open `KrypticBlackwall-arm64.dmg` and drag the app onto the Applications folder.
 2. Open the app. It is not notarised by Apple, so macOS blocks the first launch. Open **System Settings → Privacy & Security** and click **Open Anyway**.
 3. If it still cannot read saves, open Terminal and run:
 
    ```sh
-   xattr -dr com.apple.quarantine "/Applications/Kryptic Blackwall CET.app"
+   xattr -dr com.apple.quarantine "/Applications/Kryptic Blackwall.app"
    ```
 
 ## How to use
@@ -83,6 +94,22 @@ Change the quickhacks assigned to your equipped cyberdeck’s slots, choosing fr
 
 Duplicate or rename a save, show it in Finder, back up all saves, or move a save to the Trash.
 
+## How it compares
+
+As of December 2026, based on each project's README:
+
+| Editor | Focus and requirements |
+| --- | --- |
+| [CyberCAT-SimpleGUI](https://github.com/Deweh/CyberCAT-SimpleGUI#readme) | An established editor with far deeper item and appearance editing than Kryptic Blackwall. Requires the Windows .NET Desktop Runtime. |
+| [Nightshift Save Studio](https://github.com/Squ1ggs/Nightshift-Save-Studio#readme) | A feature-rich editor for Windows PC and Xbox saves. |
+| [Ripperdoc](https://github.com/fletcherholt/ripperdoc#readme) | Built for Steam Deck. It can also run on macOS from source with Python. |
+
+Kryptic Blackwall focuses on a native Mac app, delivered as a drag-to-Applications disk image. The downloaded app needs no Python, separate .NET installation, Terminal setup or Windows virtual machine. See [Download and first launch](#download-and-first-launch) for the macOS first-launch steps, including a Terminal command if save access remains blocked.
+
+It finds the Mac saves folder automatically and always writes edits to a new save. It offers one-click presets and boosts, and puts quickhacks, including Blackwall Gateway, straight into your cyberdeck's slots.
+
+It does not yet support appearance editing, removing items, editing the stats of individual items, or quest facts. If you want deeper editing, the other tools are good choices where they run; check their READMEs for the features you need.
+
 ## Safety and backups
 
 **Create New Save** writes an edited copy and leaves existing saves untouched. The separate **Rename** and **Trash** actions do change existing save folders, so use them with care.
@@ -108,7 +135,7 @@ You need Xcode and the .NET 10 SDK. From the repository root, run:
 ./build.sh
 ```
 
-The script builds the SwiftUI app and bundles the C# save engine with its .NET runtime. It produces `dist/Kryptic Blackwall CET.app` and `dist/KrypticBlackwallCET-arm64.zip` for Apple Silicon. The resulting app is locally signed, but not notarised by Apple.
+The script builds the SwiftUI app and bundles the C# save engine with its .NET runtime. It produces `dist/Kryptic Blackwall.app` and `dist/KrypticBlackwall-arm64.zip` for Apple Silicon. The resulting app is locally signed, but not notarised by Apple.
 
 ### Project layout
 
@@ -128,7 +155,7 @@ The script builds the SwiftUI app and bundles the C# save engine with its .NET r
 
 - **WolvenKit** provides the save reading and writing components included in this project. See [LICENSE-WolvenKit-GPL3](LICENSE-WolvenKit-GPL3).
 - **CyberCAT-SimpleGUI** provides MIT-licensed parts used in this project. See [LICENSE-CyberCAT-SimpleGUI-MIT](LICENSE-CyberCAT-SimpleGUI-MIT).
-- The artwork was generated with AI.
+- The app banner was generated with AI; the icon and installer window are drawn by code in this repository.
 
 ## Licence
 
