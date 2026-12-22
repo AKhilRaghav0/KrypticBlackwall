@@ -14,7 +14,7 @@ rm -rf src/bin src/obj vendor/WolvenKit/*/bin vendor/WolvenKit/*/obj
 dotnet publish src -c Release "-p:PathMap=$PWD=/src%2c$HOME=/home" -r osx-arm64 --self-contained -p:PublishReadyToRun=true -o "$APP/Resources/engine" -p:DebugType=none -v quiet
 cp LICENSE LICENSE-* "$APP/Resources/"
 swift app/icon.swift dist/icon.png
-cp app/art/banner.jpg "$APP/Resources/"
+cp app/art/banner.jpg app/art/ui/*.png "$APP/Resources/"
 mkdir dist/AppIcon.iconset
 for s in 16 32 128 256 512; do
   sips -z $s $s dist/icon.png --out dist/AppIcon.iconset/icon_${s}x${s}.png >/dev/null

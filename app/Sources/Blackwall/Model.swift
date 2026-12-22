@@ -63,6 +63,8 @@ let actions: [(key: String, title: String)] = [
     @Published private var working = 0
     var busy: Bool { working > 0 }
     @Published var message: String?
+    @Published var writing = false
+    @Published var receipt: Receipt?
 
     func chooseFolder() async {
         guard let picked = SaveFolder.ask() else { return }
@@ -251,7 +253,8 @@ let actions: [(key: String, title: String)] = [
     func create() async {
         guard let source = selection, let folder else { return }
         working += 1
-        defer { working -= 1 }
+        writing = true
+        defer { working -= 1; writing = false }
         do {
             let format = DateFormatter()
             format.dateFormat = "MMdd_HHmmss"
@@ -261,7 +264,7 @@ let actions: [(key: String, title: String)] = [
             defer { try? FileManager.default.removeItem(at: file) }
             let done = try await Engine.run(Created.self, ["apply", source, target, file.path])
             await reload(select: done.created)
-            message = "Created \((done.created as NSString).lastPathComponent). Your other saves were not changed.\n\n" + done.log.prefix(14).joined(separator: "\n")
+            receipt = Receipt(path: done.created, log: done.log)
         } catch { message = error.localizedDescription }
     }
 }

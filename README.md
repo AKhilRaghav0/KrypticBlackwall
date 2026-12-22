@@ -6,6 +6,8 @@ Kryptic Blackwall is a save editor for Cyberpunk 2077 on macOS. It lets you adju
 
 This is an unofficial fan project. It is not affiliated with CD PROJEKT RED.
 
+> The screenshots show the current source. The v0.3.0 download has the older interface.
+
 ## Supported versions
 
 | Setup | Status |
@@ -31,11 +33,11 @@ Download `KrypticBlackwall-arm64.dmg` from this repository’s [GitHub Releases 
 
 ## How to use
 
-1. Make a backup of your saves before editing. You can copy the saves folder yourself or use **Backup All** on **Save Manager**.
-2. The app looks for your saves automatically. If it finds none, or you keep them elsewhere, use **Choose Folder** or the folder button and select your `saves` folder or the game folder.
+1. Make a backup of your saves before editing. You can copy the saves folder yourself or use **Back up all** on **Save Manager**.
+2. The app looks for your saves automatically. If it finds none, or you keep them elsewhere, use **Choose folder** on **Settings** and select your `saves` folder or the game folder.
 3. Select a save from the save picker in the sidebar. Reading it takes 10–15 seconds.
-4. Use the sidebar to open **Overview**, **Character**, **Cyberware**, **Cyberdeck**, **Inventory** or **World** and make your changes. **Inventory** has **Carried**, **Stash** and **Add items** pages. Use **Save Manager** to manage saves and **Settings** for app preferences. Presets only fill in the controls; **Revert** discards pending edits and re-reads the selected save.
-5. Press **Create New Save** to write your changes.
+4. Use the sidebar to open **Overview**, **Character**, **Cyberware**, **Cyberdeck**, **Inventory** or **World** and make your changes. **Inventory** has **Carried**, **Stash** and **Add items** pages. Use **Save Manager** to manage saves and **Settings** to choose the saves folder. Presets only fill in the controls; **Revert** discards pending edits and re-reads the selected save.
+5. Press **Create new save** at the foot of the sidebar. A progress card shows while the save is written and checked, then lists what changed.
 6. In Cyberpunk 2077, load the save whose name starts with `Blackwall_`.
 
 The usual save location is:
@@ -56,7 +58,7 @@ Six playstyle builds — Netrunner, Sandevistan solo, Solo tank, Tech engineer, 
 
 One-time actions let you maximise perks and skills, add iconic weapons, upgrade gear, increase magazine size, and add crafting materials.
 
-![Overview page](docs/build.jpg)
+![Overview page](docs/overview.jpg)
 
 *Overview presets, stat bonuses, boosts and one-time actions.*
 
@@ -98,9 +100,17 @@ Search what you carry, change stack amounts, send weapons and clothing to the st
 
 Take items back out of the stash.
 
+![Inventory — Stash page](docs/stash.jpg)
+
+*Items waiting in the stash.*
+
 #### Add items
 
 Search the item catalogue by category and queue items with quantities to add to the new save. Categories include weapons, cyberware, clothing, consumables, gadgets, mods, quickhacks, parts and materials.
+
+![Inventory — Add items page](docs/add-items.jpg)
+
+*The item catalogue by category.*
 
 ### World
 
@@ -122,7 +132,17 @@ Duplicate or rename a save, show it in Finder, back up all saves, or move a save
 
 ### Settings
 
-Manage app preferences.
+Choose the saves folder, refresh the list and see the app version.
+
+### Saving
+
+![Writing save card](docs/saving.jpg)
+
+*The save is written, then read back to check it.*
+
+![Save created card](docs/created.jpg)
+
+*What changed, with a shortcut to the new save in Finder.*
 
 ## How it compares
 
@@ -142,9 +162,9 @@ It does not yet have an appearance editor, only copying V's look from another sa
 
 ## Safety and backups
 
-**Create New Save** writes an edited copy and leaves existing saves untouched. The separate **Rename** and **Trash** actions do change existing save folders, so use them with care.
+**Create new save** writes an edited copy and leaves existing saves untouched. The separate **Rename** and **Trash** actions do change existing save folders, so use them with care.
 
-Keep a separate copy of your saves folder before making changes. **Backup All** copies the saves folder to a dated folder under `~/Documents/CyberpunkSaveBackups/`.
+Keep a separate copy of your saves folder before making changes. **Back up all** copies the saves folder to a dated folder under `~/Documents/CyberpunkSaveBackups/`.
 
 Steam Cloud also uploads newly created saves. Moving a save to the Trash may remove its Steam Cloud copy too. You can restore a trashed save from the Mac’s Trash while it remains there.
 
@@ -187,7 +207,7 @@ The script builds the SwiftUI app and bundles the C# save engine with its .NET r
 
 - **WolvenKit** provides the save reading and writing components included in this project. See [LICENSE-WolvenKit-GPL3](LICENSE-WolvenKit-GPL3).
 - **CyberCAT-SimpleGUI** provides MIT-licensed parts used in this project. See [LICENSE-CyberCAT-SimpleGUI-MIT](LICENSE-CyberCAT-SimpleGUI-MIT).
-- The header art, icon and installer window are drawn by code in this repository: `app/art/hero.swift`, `app/icon.swift` and `app/dmg/background.swift`.
+- The logo and sidebar icons were generated with AI (`app/art/logo-source.png`, `app/art/icons-source.png`). The welcome art, README banner and installer window are drawn by code: `app/art/hero.swift`, `app/art/readme-banner.swift` and `app/dmg/background.swift`.
 
 ## Licence
 

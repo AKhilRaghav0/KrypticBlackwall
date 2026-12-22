@@ -213,3 +213,13 @@ struct Tile: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
+
+extension Color {
+    /// Blends towards another colour. `Color.mix` needs macOS 15, and the app supports 14.
+    func mix(_ other: Color, _ amount: Double) -> Color {
+        let a = NSColor(self).usingColorSpace(.sRGB)!, b = NSColor(other).usingColorSpace(.sRGB)!
+        func blend(_ x: CGFloat, _ y: CGFloat) -> Double { Double(x + (y - x) * amount) }
+        return Color(red: blend(a.redComponent, b.redComponent), green: blend(a.greenComponent, b.greenComponent),
+                     blue: blend(a.blueComponent, b.blueComponent))
+    }
+}

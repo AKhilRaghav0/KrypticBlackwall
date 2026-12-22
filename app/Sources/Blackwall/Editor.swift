@@ -11,18 +11,15 @@ enum Page: String, CaseIterable {
     case overview = "Overview", character = "Character", cyberware = "Cyberware", cyberdeck = "Cyberdeck",
          inventory = "Inventory", world = "World", saves = "Save Manager", settings = "Settings"
 
-    var icon: String {
+    var color: Color {
         switch self {
-        case .overview: "gauge.with.needle"
-        case .character: "person"
-        case .cyberware: "cpu"
-        case .cyberdeck: "square.stack.3d.up"
-        case .inventory: "shippingbox"
-        case .world: "map"
-        case .saves: "externaldrive"
-        case .settings: "gearshape"
+        case .overview, .character: Theme.orange
+        case .cyberware, .cyberdeck: Theme.red
+        case .inventory, .world: Theme.sage
+        case .saves, .settings: Theme.steel
         }
     }
+
 }
 
 /// The window: navigation on the left, the chosen page on the right.
@@ -31,17 +28,21 @@ struct Shell: View {
     @State private var page = Page.overview
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 12) {
             Sidebar(page: $page)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Plate(page: page)
                     content
                 }
-                .padding(.leading, 6).padding(.trailing, 16).padding(.vertical, 10)
+                .padding(14)
             }
+            .tint(page.color)
+            .background(Theme.background)
+            .clipShape(Soft(radius: 24))
+            .overlay(Soft(radius: 24).stroke(Color.white.opacity(0.1), lineWidth: 1))
         }
-        .background(Theme.background)
+        .background(ClearWindow())
         .ignoresSafeArea()
     }
 
@@ -72,15 +73,6 @@ private struct Plate: View {
     @EnvironmentObject var model: Model
     let page: Page
 
-    private var color: Color {
-        switch page {
-        case .overview, .character: Theme.orange
-        case .cyberware, .cyberdeck: Theme.red
-        case .inventory, .world: Theme.sage
-        case .saves, .settings: Theme.steel
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
@@ -102,7 +94,7 @@ private struct Plate: View {
             .font(.system(size: 12, weight: .medium))
         }
         .padding(22).foregroundStyle(Theme.ink)
-        .background(color, in: Soft(radius: 26))
+        .background(page.color, in: Soft(radius: 26))
         .padding(.top, 2)
     }
 }
@@ -119,21 +111,6 @@ private struct Barcode: View {
     }
 }
 
-/// A slashed K, drawn so it stays sharp at any size.
-private struct Mark: Shape {
-    func path(in r: CGRect) -> Path {
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * r.width, y: r.minY + y * r.height) }
-        var p = Path()
-        for shape in [[(0.30, 0.0), (0.52, 0.0), (0.24, 1.0), (0.02, 1.0)], [(0.72, 0.0), (1.0, 0.0), (0.52, 0.48), (0.38, 0.48)],
-                      [(0.40, 0.52), (0.58, 0.52), (0.84, 1.0), (0.60, 1.0)]] {
-            p.move(to: at(shape[0].0, shape[0].1))
-            for point in shape.dropFirst() { p.addLine(to: at(point.0, point.1)) }
-            p.closeSubpath()
-        }
-        return p
-    }
-}
-
 private struct Sidebar: View {
     @EnvironmentObject var model: Model
     @Binding var page: Page
@@ -142,9 +119,9 @@ private struct Sidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
-                Mark().fill(LinearGradient(colors: [Theme.orange, Theme.red], startPoint: .top, endPoint: .bottom)).frame(width: 40, height: 42)
+                art("logo").resizable().scaledToFit().frame(width: 44, height: 44).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Kryptic\nBlackwall").font(.system(size: 19, weight: .bold)).lineSpacing(-2)
+                    Text("Kryptic\nBlackwall").font(.system(size: 19, weight: .bold)).lineSpacing(-2).fixedSize()
                     Text("Cyberpunk 2077 Save Editor").font(.system(size: 10)).foregroundStyle(.secondary)
                 }
             }
@@ -172,13 +149,13 @@ private struct Sidebar: View {
             item(.saves)
             item(.settings)
             Spacer(minLength: 8)
-            CreateCard()
+            CreateCard(color: page.color)
         }
         .padding(.horizontal, 12).padding(.bottom, 12)
         .frame(width: 232)
-        .background(LinearGradient(colors: [.white.opacity(0.085), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), in: Soft(radius: 28))
-        .overlay(Soft(radius: 28).stroke(Color.white.opacity(0.14), lineWidth: 1))
-        .padding(10)
+        .animation(.easeInOut(duration: 0.35), value: page)
+        .background(LinearGradient(colors: [Theme.panel.mix(page.color, 0.22), Theme.panel], startPoint: .top, endPoint: .bottom), in: Soft(radius: 24))
+        .overlay(Soft(radius: 24).stroke(LinearGradient(colors: [page.color.opacity(0.9), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
     }
 
     private func label(_ text: String) -> some View {
@@ -189,13 +166,13 @@ private struct Sidebar: View {
         let on = page == target
         return Button { page = target } label: {
             HStack(spacing: 12) {
-                Image(systemName: target.icon).font(.system(size: 14, weight: .medium)).frame(width: 22)
+                Glyph(page: target).frame(width: 21, height: 21).frame(width: 22)
                 Text(target.rawValue).font(.system(size: 13.5, weight: on ? .semibold : .regular))
                 Spacer()
             }
             .foregroundStyle(on ? Theme.ink : Color.white.opacity(0.85))
             .padding(.horizontal, 12).padding(.vertical, 8)
-            .background(on ? Theme.cream : .clear, in: Capsule())
+            .background(on ? target.color : .clear, in: Capsule())
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -206,31 +183,34 @@ private struct Sidebar: View {
 /// Writes the pending changes. It never touches the save they came from.
 private struct CreateCard: View {
     @EnvironmentObject var model: Model
+    let color: Color
 
     private var ready: Bool { !model.busy && !model.changes.isEmpty }
+    private var lit: Bool { model.changeCount > 0 }
 
     var body: some View {
         VStack(spacing: 8) {
             Button { Task { await model.create() } } label: {
                 VStack(spacing: 8) {
                     ZStack {
-                        Circle().fill(Theme.ink).frame(width: 34, height: 34)
-                        if model.busy { ProgressView().controlSize(.small).colorScheme(.dark) }
-                        else { Image(systemName: "plus").font(.system(size: 15, weight: .bold)).foregroundStyle(.white) }
+                        Circle().fill(lit ? Theme.ink : color.opacity(0.22)).frame(width: 34, height: 34)
+                        if model.busy { ProgressView().controlSize(.small) }
+                        else { Image(systemName: "plus").font(.system(size: 15, weight: .bold)).foregroundStyle(color) }
                     }
                     Text("Create new save").font(.system(size: 13, weight: .semibold))
-                    Text(model.changeCount == 0 ? "Your saves are never edited" : "\(model.changeCount) change\(model.changeCount == 1 ? "" : "s") ready")
+                    Text(lit ? "\(model.changeCount) change\(model.changeCount == 1 ? "" : "s") ready" : "Your saves are never edited")
                         .font(.system(size: 10)).opacity(0.65)
                 }
                 .frame(maxWidth: .infinity).contentShape(Rectangle())
             }
             .buttonStyle(.plain).disabled(!ready)
-            if model.changeCount > 0 {
+            if lit {
                 Button("Revert") { Task { await model.load() } }.buttonStyle(.plain).font(.system(size: 11, weight: .semibold)).underline()
             }
         }
-        .foregroundStyle(Theme.ink).padding(.vertical, 14)
-        .background(model.changeCount > 0 ? Theme.orange : Theme.cream, in: Soft(radius: 20))
+        .foregroundStyle(lit ? Theme.ink : Color.white.opacity(0.7)).padding(.vertical, 14)
+        .background(lit ? color : Color.black.opacity(0.35), in: Soft(radius: 20))
+        .overlay(Soft(radius: 20).stroke(color.opacity(lit ? 0 : 0.5), lineWidth: 1))
     }
 }
 
@@ -531,4 +511,18 @@ struct Thumbnail: View {
         if let path, let image = NSImage(contentsOfFile: path) { Image(nsImage: image).resizable().scaledToFill() }
         else { Rectangle().fill(.quaternary) }
     }
+}
+
+/// Makes the window itself see-through, so the sidebar and the page sit apart as two panels.
+private struct ClearWindow: NSViewRepresentable {
+    final class Probe: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            window?.isOpaque = false
+            window?.backgroundColor = .clear
+            window?.invalidateShadow()
+        }
+    }
+    func makeNSView(context: Context) -> Probe { Probe() }
+    func updateNSView(_ view: Probe, context: Context) {}
 }

@@ -19,9 +19,7 @@ struct ContentView: View {
         Group {
             if model.folder == nil { Welcome() } else { browser }
         }
-        .alert("Kryptic Blackwall", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
-            Button("OK") {}
-        } message: { Text(model.message ?? "") }
+        .overlay { Popups().ignoresSafeArea() }
     }
 
     private var browser: some View {
