@@ -1,7 +1,7 @@
 import SwiftUI
 
 private let icons = ["tank": "shield.fill", "regen": "heart.fill", "netrunner": "cpu", "crit": "scope", "stamina": "bolt.fill",
-    "reload": "arrow.triangle.2.circlepath", "speed": "hare.fill", "carry": "shippingbox.fill", "charge": "arrow.up.to.line",
+    "reload": "arrow.triangle.2.circlepath", "capacity": "figure.arms.open", "speed": "hare.fill", "carry": "shippingbox.fill", "charge": "arrow.up.to.line",
     "landing": "figure.fall", "perks": "star.fill", "skills": "chart.bar.fill", "iconics": "sparkles", "upgrade": "arrow.up.circle.fill",
     "magazines": "square.stack.3d.up.fill", "materials": "hammer.fill", "vehicles": "car.fill", "fastTravel": "map.fill"]
 
@@ -21,7 +21,7 @@ struct SaveRow: View {
     }
 }
 
-enum Page: String, CaseIterable { case build = "BUILD", character = "CHARACTER", items = "ITEMS", deck = "CYBERDECK" }
+enum Page: String, CaseIterable { case build = "BUILD", character = "CHARACTER", body = "CYBERWARE", items = "ITEMS", deck = "CYBERDECK" }
 
 struct Editor: View {
     @EnvironmentObject var model: Model
@@ -52,6 +52,7 @@ struct Editor: View {
                             }
                         }
                     case .character: CharacterPage()
+                    case .body: CyberwarePage()
                     case .items: ItemsPage()
                     case .deck: deck
                     }
@@ -120,7 +121,7 @@ struct Editor: View {
             Amount(title: "RAM", value: $model.ram, range: 0...200, step: 1, color: Theme.cyan)
             Amount(title: "Armor", value: $model.armor, range: 0...10000, step: 100, color: Theme.yellow)
             HStack(spacing: 10) {
-                Text("EDDIES").font(Theme.hud(14, .heavy)).frame(width: 70, alignment: .leading)
+                Text("EDDIES").font(Theme.hud(14, .heavy)).frame(width: 96, alignment: .leading)
                 Text("€$").font(Theme.hud(18, .heavy)).foregroundStyle(Theme.yellow)
                 TextField("Eddies", text: $model.money).labelsHidden().modifier(HudField(color: Theme.yellow)).frame(maxWidth: 190)
                 Button("MAX") { model.money = String(Int32.max) }.buttonStyle(NeonButton(color: Theme.yellow.opacity(0.35)))
@@ -176,7 +177,7 @@ struct Amount: View {
     let color: Color
     var body: some View {
         HStack(spacing: 12) {
-            Text(title.uppercased()).font(Theme.hud(14, .heavy)).frame(width: 70, alignment: .leading)
+            Text(title.uppercased()).font(Theme.hud(14, .heavy)).lineLimit(1).frame(width: 96, alignment: .leading)
             SegmentBar(value: $value, range: range, step: step, color: color, label: title)
             TextField(title, value: $value, format: .number).labelsHidden().modifier(HudField(color: color)).frame(width: 96)
         }

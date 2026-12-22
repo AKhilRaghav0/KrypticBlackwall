@@ -38,9 +38,9 @@ static object Info(string dir)
 {
     var e = Engine.Load(Path.Combine(dir, "sav.dat"));
     var (deck, slots) = e.EquippedDeck();
-    string[] stats = { "Health","Memory","Armor","MemoryRegenRateMult","DamageReduction","CanIgnoreStamina","QuickhacksCooldownReduction","CritChance","MaxSpeed","CarryCapacity","HasChargeJump","HasSuperheroFall","HasAutoReloader","HealthGeneralRegenRateMult" };
+    string[] stats = { "Health","Memory","Armor","MemoryRegenRateMult","DamageReduction","CanIgnoreStamina","QuickhacksCooldownReduction","CritChance","MaxSpeed","CarryCapacity","HasChargeJump","HasSuperheroFall","HasAutoReloader","HealthGeneralRegenRateMult","Humanity" };
     return new {
-        money = e.Money, deck, character = e.Character(), slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
+        money = e.Money, deck, character = e.Character(), cyberware = e.Cyberware(), slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
         programs = Engine.Programs.Select(p => new { id = p.id.ToString(), p.name }).ToList(),
         stats = stats.ToDictionary(s => s, e.GetBoost) };
 }
@@ -66,6 +66,7 @@ static object Apply(string dir, string outDir, string changesFile)
     var boosted = c["stats"]?.AsObject() ?? new JsonObject();
     foreach (var (stat, v) in boosted) e.SetBoost(stat, (float)v);
     if (boosted.Count > 0) log.Add($"stat values changed: {boosted.Count}");
+    foreach (var w in c["cyberware"]?.AsArray() ?? new JsonArray()) log.Add(e.Install((string)w["area"], (int)w["slot"], ulong.Parse((string)w["id"]), source));
     foreach (var (slot, id) in c["slots"]?.AsObject() ?? new JsonObject()) { e.SetProgram(int.Parse(slot), ulong.Parse((string)id)); log.Add($"deck slot {int.Parse(slot) + 1} changed"); }
     var character = c["character"]?.AsObject() ?? new JsonObject();
     foreach (var (key, v) in character) e.SetCharacter(key, (int)v);

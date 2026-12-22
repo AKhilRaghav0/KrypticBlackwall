@@ -16,6 +16,7 @@ let boosts: [Boost] = [
         "ChemicalResistance": 90, "ExplosionResistance": 90, "MeleeResistance": 90, "HasImmunityToNPCQuickhacks": 1,
         "KnockdownImmunity": 1, "HasStunImmunity": 1, "BurningImmunity": 1, "ElectrocuteImmunity": 1, "PoisonImmunity": 1,
         "BleedingImmunity": 1, "EMPImmunity": 1, "BlindImmunity": 1, "HealthInCombatRegenEnabled": 1, "HealthInCombatRegenRateMult": 20]),
+    Boost(id: "capacity", title: "Cyberware capacity", detail: "+500 room for implants", key: "Humanity", values: ["Humanity": 500]),
     Boost(id: "regen", title: "Fast health regen", detail: "Health comes back quickly", key: "HealthGeneralRegenRateMult", values: ["HealthGeneralRegenRateMult": 20]),
     Boost(id: "netrunner", title: "Fast netrunning", detail: "RAM recovery, upload and cooldown", key: "QuickhacksCooldownReduction", values: ["MemoryRegenRateMult": 100, "QuickHackUploadTimeDecrease": 0.8, "QuickhacksCooldownReduction": 0.9]),
     Boost(id: "crit", title: "Always critical", detail: "100% crit chance, +500 crit damage", key: "CritChance", values: ["CritChance": 100, "CritDamage": 500]),
@@ -48,6 +49,8 @@ let actions: [(key: String, title: String)] = [
     @Published var character: [String: Int] = [:]
     @Published var catalog: [Item] = []
     @Published var cart: [Item: Int] = [:]
+    /// New cyberware, keyed "area|slot".
+    @Published var ware: [String: String] = [:]
     @Published private var working = 0
     var busy: Bool { working > 0 }
     @Published var message: String?
@@ -93,6 +96,7 @@ let actions: [(key: String, title: String)] = [
             slots = loaded.slots
             character = loaded.character
             cart = [:]
+            ware = [:]
         } catch { message = error.localizedDescription }
     }
 
@@ -118,6 +122,13 @@ let actions: [(key: String, title: String)] = [
         if !changedSlots.isEmpty { result["slots"] = changedSlots }
         let edited = character.filter { info.character[$0.key] != $0.value }
         if !edited.isEmpty { result["character"] = edited }
+        if !ware.isEmpty {
+            result["cyberware"] = ware.compactMap { key, id -> [String: Any]? in
+                let parts = key.split(separator: "|")
+                guard parts.count == 2, let slot = Int(parts[1]) else { return nil }
+                return ["area": String(parts[0]), "slot": slot, "id": id]
+            }
+        }
         if !cart.isEmpty { result["give"] = cart.map { ["id": $0.key.id, "qty": $0.value] as [String: Any] } }
         return result
     }
@@ -137,7 +148,7 @@ let actions: [(key: String, title: String)] = [
         let deck = zip(slots, info.slots).filter { $0 != $1 }.count
         let cash = (UInt32(money).map { $0 != info.money } ?? false) ? 1 : 0
         let edited = character.filter { info.character[$0.key] != $0.value }.count
-        return numbers + toggled + deck + cash + edited + cart.count + chosenActions.count
+        return numbers + toggled + deck + cash + edited + cart.count + ware.count + chosenActions.count
     }
 
     func loadCatalog() async {

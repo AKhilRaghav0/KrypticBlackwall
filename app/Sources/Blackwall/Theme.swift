@@ -84,6 +84,11 @@ struct HudPicker: View {
     let options: [(id: String, name: String)]
     @Binding var selection: String
     @State private var open = false
+    @State private var search = ""
+
+    private var shown: [(id: String, name: String)] {
+        search.isEmpty ? options : options.filter { $0.name.localizedCaseInsensitiveContains(search) }
+    }
 
     var body: some View {
         Button { open = true } label: {
@@ -102,9 +107,13 @@ struct HudPicker: View {
         }
         .buttonStyle(.plain)
         .popover(isPresented: $open, arrowEdge: .bottom) {
+            VStack(spacing: 0) {
+            if options.count > 20 {
+                TextField("Search…", text: $search).textFieldStyle(.plain).font(Theme.hud(14)).padding(10).background(Color.white.opacity(0.06))
+            }
             ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(options, id: \.id) { option in
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    ForEach(shown, id: \.id) { option in
                         Button { selection = option.id; open = false } label: {
                             Text(option.name.uppercased()).font(Theme.hud(14))
                                 .foregroundStyle(option.id == selection ? Color.black : .white)
@@ -115,7 +124,8 @@ struct HudPicker: View {
                     }
                 }.padding(6)
             }
-            .frame(width: 240, height: 320).background(Theme.panel)
+            }
+            .frame(width: 260, height: 340).background(Theme.panel)
         }
     }
 }

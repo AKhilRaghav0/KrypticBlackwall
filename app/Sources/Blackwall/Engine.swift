@@ -11,12 +11,15 @@ struct Program: Decodable, Identifiable, Hashable { let id, name: String }
 struct Info: Decodable {
     let money: UInt32
     let character: [String: Int]
+    let cyberware: [BodyArea]
     let deck: String?
     let slots: [String]
     let programs: [Program]
     let stats: [String: Double]
 }
-struct Item: Decodable, Identifiable, Hashable { let id, name, type, quality: String }
+struct Item: Decodable, Identifiable, Hashable { let id, name, type, quality, area: String }
+struct Installed: Decodable { let id, name: String }
+struct BodyArea: Decodable { let area: String; let slots: [Installed] }
 struct Created: Decodable { let created: String; let log: [String] }
 struct EngineError: LocalizedError, Decodable { let error: String; var errorDescription: String? { error } }
 

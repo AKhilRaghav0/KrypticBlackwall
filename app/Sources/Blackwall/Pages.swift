@@ -89,3 +89,45 @@ struct ItemsPage: View {
         .task { await model.loadCatalog() }
     }
 }
+
+private let areaNames = [("SystemReplacementCW", "Operating system (cyberdeck)"), ("FrontalCortexCW", "Frontal cortex"), ("EyesCW", "Eyes"),
+    ("ArmsCW", "Arms"), ("HandsCW", "Hands"), ("MusculoskeletalSystemCW", "Skeleton"), ("NervousSystemCW", "Nervous system"),
+    ("CardiovascularSystemCW", "Circulatory system"), ("ImmuneSystemCW", "Immune system"), ("IntegumentarySystemCW", "Skin"), ("LegsCW", "Legs")]
+private let tierNames = ["Common": "T1", "CommonPlus": "T1+", "Uncommon": "T2", "UncommonPlus": "T2+", "Rare": "T3", "RarePlus": "T3+",
+    "Epic": "T4", "EpicPlus": "T4+", "Legendary": "T5", "LegendaryPlus": "T5+", "LegendaryPlusPlus": "T5++"]
+
+struct CyberwarePage: View {
+    @EnvironmentObject var model: Model
+
+    var body: some View {
+        Text("Pick a new implant for any slot. It is added at its best tier. If its effect does not show in game, take it out and put it back at a ripperdoc.")
+            .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+        if model.catalog.isEmpty { ProgressView("Loading implants…").task { await model.loadCatalog() } }
+        ForEach(areaNames, id: \.0) { area, title in
+            if let body = model.info?.cyberware.first(where: { $0.area == area }), !model.catalog.isEmpty {
+                let choices = options(area)
+                Card(title: title) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 195), spacing: 10)], spacing: 10) {
+                        ForEach(body.slots.indices, id: \.self) { index in
+                            picker(area: area, index: index, current: body.slots[index], choices: choices)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The catalog is ordered by tier within a name, so the last entry of each name is its best version.
+    private func options(_ area: String) -> [(id: String, name: String)] {
+        var best: [String: Item] = [:]
+        for item in model.catalog where item.area == area { best[item.name] = item }
+        return best.values.sorted { $0.name < $1.name }.map { (id: $0.id, name: "\($0.name) \(tierNames[$0.quality] ?? "")") }
+    }
+
+    private func picker(area: String, index: Int, current: Installed, choices: [(id: String, name: String)]) -> some View {
+        let key = "\(area)|\(index)"
+        let now = (id: "now", name: current.name.isEmpty ? "Empty" : current.name)
+        return HudPicker(title: "SLOT \(index + 1)\(model.ware[key] == nil ? "" : " · CHANGED")", options: [now] + choices,
+                         selection: Binding(get: { model.ware[key] ?? "now" }, set: { model.ware[key] = $0 == "now" ? nil : $0 }))
+    }
+}

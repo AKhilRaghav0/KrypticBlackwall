@@ -77,7 +77,7 @@ public partial class Engine
         .Where(kv => SpawnTypes.Contains(kv.Value.Type) && IsPlayerName(ResourceHelper.DisplayNames.GetValueOrDefault(kv.Key)))
         .GroupBy(kv => (name: ResourceHelper.DisplayNames[kv.Key], kv.Value.Type, kv.Value.Quality))
         .OrderBy(g => g.Key.name, StringComparer.OrdinalIgnoreCase).ThenBy(g => Array.IndexOf(Tiers, g.Key.Quality))
-        .Select(g => (object)new { id = g.Min(kv => kv.Key).ToString(), g.Key.name, type = g.Key.Type, quality = g.Key.Quality ?? "" });
+        .Select(g => (object)new { id = g.Min(kv => kv.Key).ToString(), g.Key.name, type = g.Key.Type, quality = g.Key.Quality ?? "", area = ResourceHelper.CyberwareAreas.GetValueOrDefault(g.Min(kv => kv.Key)) ?? "" });
 
     public string Spawn(ulong id, int quantity)
     {
