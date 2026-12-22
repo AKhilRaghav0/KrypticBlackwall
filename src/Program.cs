@@ -40,7 +40,7 @@ static object Info(string dir)
     var (deck, slots) = e.EquippedDeck();
     string[] stats = { "Health","Memory","Armor","MemoryRegenRateMult","DamageReduction","CanIgnoreStamina","QuickhacksCooldownReduction","CritChance","MaxSpeed","CarryCapacity","HasChargeJump","HasSuperheroFall","HasAutoReloader","HealthGeneralRegenRateMult","Humanity" };
     return new {
-        money = e.Money, deck, character = e.Character(), cyberware = e.Cyberware(), slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
+        money = e.Money, deck, character = e.Character(), cyberware = e.Cyberware(), backpack = e.Backpack(), relationships = e.Relationships(), slots = slots.Select(s => ((ulong)s.ItemInfo.ItemId.Id).ToString()).ToList(),
         programs = Engine.Programs.Select(p => new { id = p.id.ToString(), p.name }).ToList(),
         stats = stats.ToDictionary(s => s, e.GetBoost) };
 }
@@ -54,6 +54,12 @@ static object Apply(string dir, string outDir, string changesFile)
     var log = new List<string>();
     bool On(string k) => (bool?)c["actions"]?[k] == true;
 
+    // These name items as they were loaded, so they run before anything is added.
+    string[] Keys(string k) => c[k]?.AsArray().Select(x => (string)x).ToArray() ?? Array.Empty<string>();
+    foreach (var (key, v) in c["quantity"]?.AsObject() ?? new JsonObject()) log.Add(e.SetQuantity(key, (int)v));
+    if (Keys("remove").Length > 0) log.Add(e.Remove(Keys("remove")));
+    if (Keys("stash").Length > 0) log.Add(e.Stash(Keys("stash")));
+    foreach (var (fact, v) in c["relationships"]?.AsObject() ?? new JsonObject()) log.Add(e.SetRelationship(fact, (bool)v));
     if (On("perks")) log.Add($"perks maxed: {e.MaxPerks()}");
     if (On("skills")) log.Add(e.SetSkills(60));
     if (On("iconics")) log.Add(e.AddIconicWeapons());

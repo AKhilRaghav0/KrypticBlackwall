@@ -51,6 +51,11 @@ let actions: [(key: String, title: String)] = [
     @Published var cart: [Item: Int] = [:]
     /// New cyberware, keyed "area|slot".
     @Published var ware: [String: String] = [:]
+    /// Inventory edits, by item key.
+    @Published var removed: Set<String> = []
+    @Published var stashed: Set<String> = []
+    @Published var amounts: [String: String] = [:]
+    @Published var romance: Set<String> = []
     @Published private var working = 0
     var busy: Bool { working > 0 }
     @Published var message: String?
@@ -97,6 +102,10 @@ let actions: [(key: String, title: String)] = [
             character = loaded.character
             cart = [:]
             ware = [:]
+            removed = []
+            stashed = []
+            amounts = [:]
+            romance = Set(loaded.relationships)
         } catch { message = error.localizedDescription }
     }
 
@@ -122,6 +131,11 @@ let actions: [(key: String, title: String)] = [
         if !changedSlots.isEmpty { result["slots"] = changedSlots }
         let edited = character.filter { info.character[$0.key] != $0.value }
         if !edited.isEmpty { result["character"] = edited }
+        if !removed.isEmpty { result["remove"] = Array(removed) }
+        if !stashed.isEmpty { result["stash"] = Array(stashed) }
+        if !newAmounts.isEmpty { result["quantity"] = newAmounts }
+        let flipped = romance.symmetricDifference(info.relationships)
+        if !flipped.isEmpty { result["relationships"] = Dictionary(uniqueKeysWithValues: flipped.map { ($0, romance.contains($0)) }) }
         if !ware.isEmpty {
             result["cyberware"] = ware.compactMap { key, id -> [String: Any]? in
                 let parts = key.split(separator: "|")
@@ -141,6 +155,15 @@ let actions: [(key: String, title: String)] = [
         on = wanted
     }
 
+    /// Amounts that really differ, leaving out items that are being removed or stashed.
+    var newAmounts: [String: Int] {
+        var result: [String: Int] = [:]
+        for item in info?.backpack ?? [] where !removed.contains(item.key) && !stashed.contains(item.key) {
+            if let amount = amounts[item.key].flatMap({ Int($0) }), amount > 0, amount != item.quantity { result[item.key] = amount }
+        }
+        return result
+    }
+
     var changeCount: Int {
         guard let info else { return 0 }
         let numbers = [("Health", health), ("Memory", ram), ("Armor", armor)].filter { abs($0.1 - (info.stats[$0.0] ?? 0)) > 0.5 }.count
@@ -149,6 +172,7 @@ let actions: [(key: String, title: String)] = [
         let cash = (UInt32(money).map { $0 != info.money } ?? false) ? 1 : 0
         let edited = character.filter { info.character[$0.key] != $0.value }.count
         return numbers + toggled + deck + cash + edited + cart.count + ware.count + chosenActions.count
+            + removed.count + stashed.count + newAmounts.count + romance.symmetricDifference(info.relationships).count
     }
 
     func loadCatalog() async {

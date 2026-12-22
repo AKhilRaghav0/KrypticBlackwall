@@ -7,6 +7,9 @@ public partial class Engine
 {
     const string DeckArea = "SystemReplacementCW";
 
+    // Sandevistans, Berserks and the Chrome Compressor share the slot but hold no quickhacks.
+    static bool IsDeck(string name) => name != null && !name.Contains("Sandevistan") && !name.Contains("Berserk") && !name.Contains("Chrome Compressor");
+
     public object Cyberware() => new CyberwareHelper(Save).GetCyberwareAreas().Select(area => new
     {
         area = area.AreaType.ToString(),
@@ -30,12 +33,12 @@ public partial class Engine
         Save.GetInventory(1).Items.Add(item);
         Save.SetMaxTier(Save.GetStatsFromItemId(item.ItemInfo.ItemId) ?? Save.CreateStatData(item.ItemInfo.ItemId));
 
-        if (areaName == DeckArea)
+        if (areaName == DeckArea && IsDeck(ResourceHelper.DisplayNames.GetValueOrDefault(id)))
         {
             var old = Load(source);
             var worn = old.Save.GetEquippedItems().Where(kv => kv.Value == DeckArea).Select(kv => kv.Key).FirstOrDefault();
             var deck = worn == null ? null : old.Save.GetInventory(1).Items.FirstOrDefault(i => (ulong)i.ItemInfo.ItemId.Id == (ulong)worn.Id && i.ItemInfo.ItemId.RngSeed == worn.RngSeed);
-            if (deck?.ItemSlotPart != null)
+            if (deck?.ItemSlotPart != null && IsDeck(ResourceHelper.DisplayNames.GetValueOrDefault((ulong)worn.Id)))
             {
                 var root = deck.ItemSlotPart;
                 root.ItemInfo.ItemId.RngSeed = Save.CreateUniqueSeed();

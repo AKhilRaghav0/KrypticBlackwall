@@ -117,11 +117,8 @@ struct CyberwarePage: View {
         }
     }
 
-    /// The catalog is ordered by tier within a name, so the last entry of each name is its best version.
     private func options(_ area: String) -> [(id: String, name: String)] {
-        var best: [String: Item] = [:]
-        for item in model.catalog where item.area == area { best[item.name] = item }
-        return best.values.sorted { $0.name < $1.name }.map { (id: $0.id, name: "\($0.name) \(tierNames[$0.quality] ?? "")") }
+        model.implants(area).values.sorted { $0.name < $1.name }.map { (id: $0.id, name: "\($0.name) \(tierNames[$0.quality] ?? "")") }
     }
 
     private func picker(area: String, index: Int, current: Installed, choices: [(id: String, name: String)]) -> some View {

@@ -21,7 +21,7 @@ struct SaveRow: View {
     }
 }
 
-enum Page: String, CaseIterable { case build = "BUILD", character = "CHARACTER", body = "CYBERWARE", items = "ITEMS", deck = "CYBERDECK" }
+enum Page: String, CaseIterable { case build = "BUILD", character = "CHARACTER", body = "CYBERWARE", items = "ITEMS", stuff = "MY STUFF", deck = "CYBERDECK" }
 
 struct Editor: View {
     @EnvironmentObject var model: Model
@@ -40,6 +40,7 @@ struct Editor: View {
                     switch page {
                     case .build:
                         presets
+                        BuildPresets()
                         stats
                         Card(title: "Boosts") {
                             LazyVGrid(columns: columns, spacing: 10) {
@@ -51,9 +52,12 @@ struct Editor: View {
                                 ForEach(actions, id: \.key) { a in Tile(title: a.title, icon: icons[a.key] ?? "circle", isOn: member($model.chosenActions, a.key)) }
                             }
                         }
-                    case .character: CharacterPage()
+                    case .character:
+                        CharacterPage()
+                        Relationships()
                     case .body: CyberwarePage()
                     case .items: ItemsPage()
+                    case .stuff: BackpackPage()
                     case .deck: deck
                     }
                 }.padding(18)

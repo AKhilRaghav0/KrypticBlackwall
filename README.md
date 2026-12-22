@@ -52,6 +52,8 @@ These controls are available in the app. See [Testing and limitations](#testing-
 
 Adjust health, RAM and armor bonuses, set your money, or use a preset. Boost controls cover health regeneration, netrunning, critical hits, stamina, reloading, movement, carry weight, cyberware capacity, tank mode, charge jump and superhero landing.
 
+Six playstyle builds — Netrunner, Sandevistan solo, Solo tank, Tech engineer, Stealth katana and Smart gunner — fill in level 60, street cred 50, attributes and implants. Netrunner also fills in quickhacks. Perks you already own stay as they are. Sandevistan and Berserk builds replace the cyberdeck, so quickhacks cannot be used with them.
+
 One-time actions let you maximise perks and skills, add iconic weapons, upgrade gear, increase magazine size, add crafting materials, and unlock vehicles and fast travel points.
 
 ![Build tab](docs/build.jpg)
@@ -61,6 +63,8 @@ One-time actions let you maximise perks and skills, add iconic weapons, upgrade 
 ### Character
 
 Edit level, street cred, attributes, and unspent attribute, perk and Relic points.
+
+Experimental relationship flags are available for Judy, Panam, River, Kerry and Johnny. Quests may overwrite these flags.
 
 ![Character tab](docs/character.jpg)
 
@@ -81,6 +85,14 @@ Search the item catalogue by category and queue items with quantities to add to 
 ![Items tab](docs/items.jpg)
 
 *Search for items and choose what to add.*
+
+### My Stuff
+
+Search what you carry, change stack amounts, send weapons and clothing to the stash, or delete items. Equipped gear, quest items and money are not listed.
+
+![My Stuff tab](docs/inventory.jpg)
+
+*Carried items, stack amounts and stash actions.*
 
 ### Cyberdeck
 
@@ -108,7 +120,7 @@ Kryptic Blackwall focuses on a native Mac app, delivered as a drag-to-Applicatio
 
 It finds the Mac saves folder automatically and always writes edits to a new save. It offers one-click presets and boosts, and puts quickhacks, including Blackwall Gateway, straight into your cyberdeck's slots.
 
-It does not yet support appearance editing, removing items, editing the stats of individual items, or quest facts. If you want deeper editing, the other tools are good choices where they run; check their READMEs for the features you need.
+It does not yet support appearance editing or editing the stats of individual items. It offers only a few relationship flags, not general quest fact editing. If you want deeper editing, the other tools are good choices where they run; check their READMEs for the features you need.
 
 ## Safety and backups
 
@@ -125,6 +137,7 @@ Testing has been limited to one Apple Silicon Mac, the Steam version of Cyberpun
 - Charge jump, superhero landing, tank mode and upload speed boosts have not been confirmed in game.
 - Level, attribute, point and item spawner edits have only been checked by re-reading the written save, not in game.
 - Cyberware swapping has only been checked by re-reading the written save, not in game. An implant may need to be removed and re-equipped at a ripperdoc for its effect to appear.
+- Playstyle builds, inventory changes, stash actions and relationship flags have only been checked by re-reading the written save, not in game.
 - Iconic weapons and unlocks include Phantom Liberty content.
 
 ## Build from source

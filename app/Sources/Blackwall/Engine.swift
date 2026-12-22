@@ -12,12 +12,15 @@ struct Info: Decodable {
     let money: UInt32
     let character: [String: Int]
     let cyberware: [BodyArea]
+    let backpack: [Owned]
+    let relationships: [String]
     let deck: String?
     let slots: [String]
     let programs: [Program]
     let stats: [String: Double]
 }
 struct Item: Decodable, Identifiable, Hashable { let id, name, type, quality, area: String }
+struct Owned: Decodable, Identifiable { let key, name, type: String; let quantity: Int; let canStash: Bool; var id: String { key } }
 struct Installed: Decodable { let id, name: String }
 struct BodyArea: Decodable { let area: String; let slots: [Installed] }
 struct Created: Decodable { let created: String; let log: [String] }

@@ -102,7 +102,8 @@ public partial class Engine
         var worn = Save.GetEquippedItems().Where(kv => kv.Value == "SystemReplacementCW").Select(kv => kv.Key).FirstOrDefault();
         if (worn == null) return (null, new());
         var deck = Save.GetInventory(1).Items.FirstOrDefault(i => (ulong)i.ItemInfo.ItemId.Id == (ulong)worn.Id && i.ItemInfo.ItemId.RngSeed == worn.RngSeed);
-        return (ResourceHelper.DisplayNames.GetValueOrDefault((ulong)worn.Id), deck?.ItemSlotPart?.Children?.ToList() ?? new());
+        var name = ResourceHelper.DisplayNames.GetValueOrDefault((ulong)worn.Id);
+        return (name, IsDeck(name) ? deck?.ItemSlotPart?.Children?.ToList() ?? new() : new());
     }
 
     public void SetProgram(int slot, ulong id)
