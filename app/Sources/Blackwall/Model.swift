@@ -35,6 +35,7 @@ let actions: [(key: String, title: String)] = [
 
 @MainActor final class Model: ObservableObject {
     @Published var saves: [Save] = []
+    @Published var folder = SaveFolder.initial
     @Published var selection: String?
     @Published var info: Info?
     @Published var health = 0.0
@@ -48,9 +49,23 @@ let actions: [(key: String, title: String)] = [
     var busy: Bool { working > 0 }
     @Published var message: String?
 
+    func chooseFolder() async {
+        guard let picked = SaveFolder.ask() else { return }
+        guard let found = SaveFolder.resolve(picked) else {
+            message = "No Cyberpunk 2077 saves found there. The saves folder is usually in ~/Library/Application Support/CD Projekt Red/Cyberpunk 2077/saves."
+            return
+        }
+        SaveFolder.remember(found)
+        folder = found
+        selection = nil
+        info = nil
+        await reload()
+    }
+
     func reload(select: String? = nil) async {
+        guard let folder else { return }
         do {
-            saves = try await Engine.run([Save].self, ["saves", Engine.savesRoot])
+            saves = try await Engine.run([Save].self, ["saves", folder])
             let next = select ?? (saves.contains { $0.path == selection } ? selection : saves.first?.path)
             // A new selection is loaded by the view; only re-read here when it stayed the same.
             if next == selection { await load() } else { selection = next }
@@ -100,13 +115,13 @@ let actions: [(key: String, title: String)] = [
     }
 
     func create() async {
-        guard let source = selection else { return }
+        guard let source = selection, let folder else { return }
         working += 1
         defer { working -= 1 }
         do {
             let format = DateFormatter()
             format.dateFormat = "MMdd_HHmmss"
-            let target = Engine.savesRoot + "/Blackwall_" + format.string(from: Date())
+            let target = folder + "/Blackwall_" + format.string(from: Date())
             let file = FileManager.default.temporaryDirectory.appendingPathComponent("blackwall-\(UUID().uuidString).json")
             try JSONSerialization.data(withJSONObject: changes).write(to: file)
             defer { try? FileManager.default.removeItem(at: file) }

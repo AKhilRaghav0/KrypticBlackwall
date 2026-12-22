@@ -20,11 +20,6 @@ struct EngineError: LocalizedError, Decodable { let error: String; var errorDesc
 
 /// Runs the bundled C# engine, which does all reading and writing of save files.
 enum Engine {
-    static var savesRoot: String {
-        ProcessInfo.processInfo.environment["BLACKWALL_SAVES"]
-            ?? NSHomeDirectory() + "/Library/Application Support/CD Projekt Red/Cyberpunk 2077/saves"
-    }
-
     static func run<T: Decodable>(_ type: T.Type, _ args: [String]) async throws -> T {
         try await Task.detached {
             let process = Process()

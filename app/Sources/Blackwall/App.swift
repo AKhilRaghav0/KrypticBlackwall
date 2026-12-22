@@ -3,7 +3,7 @@ import SwiftUI
 @main struct BlackwallApp: App {
     @StateObject private var model = Model()
     var body: some Scene {
-        Window("Blackwall", id: "main") {
+        Window("Kryptic Blackwall CET", id: "main") {
             ContentView().environmentObject(model).frame(minWidth: 860, minHeight: 620)
         }
     }
@@ -13,6 +13,15 @@ struct ContentView: View {
     @EnvironmentObject var model: Model
 
     var body: some View {
+        Group {
+            if model.folder == nil { Welcome() } else { browser }
+        }
+        .alert("Kryptic Blackwall CET", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+            Button("OK") {}
+        } message: { Text(model.message ?? "") }
+    }
+
+    private var browser: some View {
         NavigationSplitView {
             List(model.saves, selection: $model.selection) { save in
                 HStack {
@@ -24,17 +33,33 @@ struct ContentView: View {
                 }.tag(save.path)
             }
             .navigationSplitViewColumnWidth(min: 260, ideal: 300)
-            .toolbar { Button { Task { await model.reload() } } label: { Label("Refresh", systemImage: "arrow.clockwise") } }
+            .toolbar {
+                Button { Task { await model.chooseFolder() } } label: { Label("Choose Save Folder", systemImage: "folder") }
+                    .help(model.folder ?? "")
+                Button { Task { await model.reload() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
+            }
         } detail: {
             if model.info != nil { Editor() }
-            else if model.busy { ProgressView("Reading save…") }
+            else if model.busy { ProgressView("Reading save… this takes 10–15 seconds") }
             else { Text("Pick a save").foregroundStyle(.secondary) }
         }
         .task { await model.reload() }
         .onChange(of: model.selection) { Task { await model.load() } }
-        .alert("Blackwall", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
-            Button("OK") {}
-        } message: { Text(model.message ?? "") }
+    }
+}
+
+struct Welcome: View {
+    @EnvironmentObject var model: Model
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("Kryptic Blackwall CET").font(.largeTitle.bold())
+            Text("Save editor for Cyberpunk 2077 on macOS").foregroundStyle(.secondary)
+            Text("No saves were found in the usual place. Choose your saves folder, or the folder the game is installed in.")
+                .multilineTextAlignment(.center).frame(maxWidth: 420)
+            Button("Choose Folder…") { Task { await model.chooseFolder() } }.buttonStyle(.borderedProminent)
+            Text("Unofficial fan tool. Not affiliated with CD PROJEKT RED or the Cyber Engine Tweaks mod.")
+                .font(.caption).foregroundStyle(.secondary)
+        }.padding(40).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
